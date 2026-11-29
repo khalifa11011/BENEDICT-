@@ -104,6 +104,18 @@ const userSchema = new mongoose.Schema({
   }
 ],
 
+  coins: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
+  diamonds: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
   savedPosts: [
     {
       type: mongoose.Schema.Types.ObjectId,
