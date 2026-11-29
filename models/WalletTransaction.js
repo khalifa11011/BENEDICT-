@@ -1,53 +1,73 @@
 const mongoose = require("mongoose");
 
 const walletTransactionSchema = new mongoose.Schema({
-  user: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
-  },
   type: {
     type: String,
-    enum: ["recharge", "gift_sent", "gift_received"],
+    enum: ["recharge", "gift_sent", "gift_received", "creator_cashout", "adjustment"],
     required: true
   },
-  coins: {
-    type: Number,
-    default: 0
+  status: {
+    type: String,
+    enum: ["pending", "completed", "failed", "refunded"],
+    default: "completed"
   },
-  diamonds: {
-    type: Number,
-    default: 0
+  senderId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User"
   },
-  amountUsd: {
-    type: Number,
-    default: 0
+  recipientId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User"
   },
-  packageId: {
+  roomId: {
+    type: String
+  },
+  giftId: {
     type: String
   },
   giftName: {
     type: String
   },
-  giftEmoji: {
-    type: String
+  coinAmount: {
+    type: Number,
+    default: 0
   },
-  roomId: {
-    type: String
+  diamondAmount: {
+    type: Number,
+    default: 0
   },
-  recipient: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User"
+  cashAmount: {
+    type: Number,
+    default: 0
   },
-  sender: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "User"
+  splitRatio: {
+    creator: { type: Number, default: 0.50 },
+    platform: { type: Number, default: 0.50 }
   },
-  status: {
+  paymentProvider: {
     type: String,
-    enum: ["completed", "pending", "failed"],
-    default: "completed"
+    default: null
+  },
+  paymentTransactionId: {
+    type: String,
+    default: null
+  },
+  idempotencyKey: {
+    type: String,
+    sparse: true
+  },
+  metadata: {
+    type: Object,
+    default: {}
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
   }
-}, { timestamps: true });
+});
+
+walletTransactionSchema.index({ senderId: 1, createdAt: -1 });
+walletTransactionSchema.index({ recipientId: 1, createdAt: -1 });
+walletTransactionSchema.index({ roomId: 1, createdAt: -1 });
 
 module.exports = mongoose.model("WalletTransaction", walletTransactionSchema);
