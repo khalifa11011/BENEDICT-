@@ -1276,15 +1276,20 @@ body {
       </div>
     </div>
 
-    <!-- 3. Real Coin Recharge Modal -->
+    <!-- 3. Coin Recharge Modal (Secure Payment Gateway Required) -->
     <div class="live-sheet-backdrop" id="rechargeModalBackdrop">
       <div class="live-sheet">
         <div class="sheet-handle"></div>
         <div class="sheet-header">
-          <div class="sheet-title">Recharge Coins (Verified)</div>
+          <div class="sheet-title">Recharge Coins</div>
           <button class="sheet-close" id="closeRechargeModal" type="button">✕</button>
         </div>
-        <p style="font-size: 12px; color: #888; margin-bottom: 14px;">Select an official BENEDICT coin package to fund your wallet.</p>
+        <div style="background: rgba(255, 59, 48, 0.1); border: 1px solid rgba(255, 59, 48, 0.3); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;">
+          <div style="font-size: 12px; font-weight: 700; color: #ff6b64; margin-bottom: 2px;">⚠️ Recharge Unavailable</div>
+          <div style="font-size: 11px; color: #bbb; line-height: 1.4;">
+            Coin recharge is temporarily disabled until payment provider gateway integration (Stripe/Paddle) is verified. Unverified or free coin credits are not permitted.
+          </div>
+        </div>
         <div class="coin-packages-grid" id="coinPackagesGrid"></div>
       </div>
     </div>
