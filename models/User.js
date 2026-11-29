@@ -116,6 +116,12 @@ const userSchema = new mongoose.Schema({
     min: 0
   },
 
+  cashBalance: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
   savedPosts: [
     {
       type: mongoose.Schema.Types.ObjectId,
