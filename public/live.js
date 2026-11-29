@@ -3,27 +3,32 @@
 
 const $ = (id) => document.getElementById(id);
 
-// State
+// Application & Socket State
 let socket = null;
 let currentRoom = null;
 let isHost = false;
+let isApprovedGuest = false;
 let rooms = [];
+let currentUserId = "";
+let currentUsername = "";
+
+// LiveKit Media State
 let liveRoom = null;
 let localTracks = [];
-let remoteMedia = new Map();
 let cameraEnabled = true;
 let micEnabled = true;
 
-// TikTok Live Multi-Guest & UI State
-let currentLayout = "grid-9"; // Default to the 3x3 layout from screenshot
-let userCoins = 1500;
-let hostDiamonds = 1000;
-let connectedGuests = [
-  { id: "g1", name: "Jokers TROUBLE 😡", level: 34, avatar: "J", speaking: false, muted: false },
-  { id: "g2", name: "Ab nice", level: 32, avatar: "A", speaking: false, muted: false },
-  { id: "g3", name: "UNKNOWN 🥶", level: 3, avatar: "U", speaking: true, muted: false },
-  { id: "g4", name: "dangerous sn...", level: 32, avatar: "D", speaking: false, muted: true }
-];
+// Active Stage State
+let currentLayout = "grid-9";
+let connectedGuests = []; // Real server-connected guests [{ userId, username, profilePicture, muted }]
+let guestRequests = []; // Pending guest requests for host review
+let participantTileMap = new Map(); // participant.identity -> slotIndex
+
+// Real Wallet & Coin State
+let userCoins = 0;
+let hostDiamonds = 0;
+let coinPackages = [];
+let giftCatalog = [];
 
 function status(msg) {
   const el = $("lobbyStatus");
@@ -39,233 +44,176 @@ function escapeText(val) {
 function formatNumber(num) {
   if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
   if (num >= 1000) return (num / 1000).toFixed(1) + "K";
-  return String(num);
+  return String(num || 0);
+}
+
+function parseTokenPayload() {
+  const token = localStorage.getItem("token") || "";
+  if (!token) return null;
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    currentUserId = payload.id || "";
+    currentUsername = payload.username || localStorage.getItem("username") || "User";
+    return payload;
+  } catch (_) {
+    return null;
+  }
 }
 
 // -----------------------------------------------------------------------------
-// STAGE & 9 MULTI-GUEST LAYOUT ENGINE
+// REAL WALLET, COIN BALANCES & GIFT TRANSACTIONS
 // -----------------------------------------------------------------------------
 
-const LAYOUT_CAPACITIES = {
-  "grid-9": 9,
-  "grid-6": 6,
-  "grid-4": 4,
-  "grid-3": 3,
-  "panel": 4,
-  "spotlight": 5,
-  "battle": 2,
-  "top-bottom": 2,
-  "solo": 1
-};
-
-function setLayout(layoutName) {
-  if (!LAYOUT_CAPACITIES[layoutName]) layoutName = "grid-9";
-  currentLayout = layoutName;
-
-  const stageWrapper = $("stageWrapper");
-  const stageGrid = $("stageGrid");
-
-  // Switch between Solo full-screen mode vs Multi-Guest mode
-  if (currentLayout === "solo") {
-    stageWrapper.classList.remove("mode-guests");
-    stageWrapper.classList.add("mode-solo");
-  } else {
-    stageWrapper.classList.remove("mode-solo");
-    stageWrapper.classList.add("mode-guests");
-  }
-
-  // Handle PK Battle banner bar
-  if (currentLayout === "battle") {
-    $("broadcastSection").classList.add("pk-active");
-  } else {
-    $("broadcastSection").classList.remove("pk-active");
-  }
-
-  // Update layout classes on grid
-  stageGrid.className = "stage-grid layout-" + currentLayout;
-
-  // Highlight selected layout card in sheet
-  document.querySelectorAll(".layout-card").forEach(card => {
-    if (card.dataset.layout === currentLayout) {
-      card.classList.add("selected");
-    } else {
-      card.classList.remove("selected");
+async function fetchWalletBalance() {
+  const token = localStorage.getItem("token") || "";
+  if (!token) return;
+  try {
+    const res = await fetch("/api/wallet/balance", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (data.ok) {
+      userCoins = data.coins || 0;
+      const coinEl = $("userCoinBalance");
+      if (coinEl) coinEl.textContent = userCoins.toLocaleString();
     }
-  });
-
-  renderStageTiles();
-}
-
-function renderStageTiles() {
-  const stageGrid = $("stageGrid");
-  stageGrid.innerHTML = "";
-
-  const capacity = LAYOUT_CAPACITIES[currentLayout] || 9;
-
-  // Slot 0: HOST
-  const hostSlot = createHostTile();
-  stageGrid.appendChild(hostSlot);
-
-  // If Solo mode, only 1 slot
-  if (capacity === 1) return;
-
-  // Render guests or empty invite slots up to capacity
-  for (let i = 1; i < capacity; i++) {
-    const guestIndex = i - 1;
-    if (guestIndex < connectedGuests.length) {
-      const guest = connectedGuests[guestIndex];
-      const guestTile = createGuestTile(guest, i);
-      stageGrid.appendChild(guestTile);
-    } else {
-      const emptyTile = createEmptyTile(i);
-      stageGrid.appendChild(emptyTile);
-    }
+  } catch (err) {
+    console.error("Failed to load real wallet balance:", err);
   }
 }
 
-function createHostTile() {
-  const tile = document.createElement("div");
-  tile.className = "tile-slot";
-  tile.dataset.slot = "0";
-  tile.id = "hostTileSlot";
-
-  // Video container or local video element
-  const videoEl = document.createElement("video");
-  videoEl.id = "localVideo";
-  videoEl.autoplay = true;
-  videoEl.playsInline = true;
-  videoEl.muted = true;
-  videoEl.style.display = "none";
-  tile.appendChild(videoEl);
-
-  // Fallback centered avatar
-  const avatar = document.createElement("div");
-  avatar.className = "tile-avatar-center";
-  avatar.id = "hostTileAvatar";
-  avatar.textContent = isHost ? "You" : "Host";
-  tile.appendChild(avatar);
-
-  // Top-left Host Badge
-  const badgeWrap = document.createElement("div");
-  badgeWrap.className = "tile-badge-top-left";
-  badgeWrap.innerHTML = '<span class="tile-host-tag">Host</span>';
-  tile.appendChild(badgeWrap);
-
-  // Bottom-left Diamond Icon
-  const diamond = document.createElement("span");
-  diamond.className = "tile-diamond-icon";
-  diamond.textContent = "💎";
-  tile.appendChild(diamond);
-
-  return tile;
+async function fetchPackagesAndGifts() {
+  const token = localStorage.getItem("token") || "";
+  if (!token) return;
+  try {
+    const res = await fetch("/api/wallet/packages", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    const data = await res.json();
+    if (data.ok) {
+      coinPackages = data.packages || [];
+      giftCatalog = data.gifts || [];
+      renderGiftGrid();
+      renderCoinPackages();
+    }
+  } catch (err) {
+    console.error("Failed to load coin packages:", err);
+  }
 }
 
-function createGuestTile(guest, slotIndex) {
-  const tile = document.createElement("div");
-  tile.className = "tile-slot" + (guest.speaking ? " speaking" : "");
-  tile.dataset.slot = String(slotIndex);
-  tile.dataset.guestId = guest.id;
+function renderGiftGrid() {
+  const container = $("giftItemsContainer");
+  if (!container) return;
+  container.innerHTML = "";
 
-  // Remote video container if stream exists
-  const remoteVideo = document.createElement("video");
-  remoteVideo.id = "guestVideo_" + guest.id;
-  remoteVideo.autoplay = true;
-  remoteVideo.playsInline = true;
-  remoteVideo.style.display = "none";
-  tile.appendChild(remoteVideo);
-
-  // Center Avatar
-  const avatar = document.createElement("div");
-  avatar.className = "tile-avatar-center";
-  avatar.id = "guestAvatar_" + guest.id;
-  avatar.textContent = guest.avatar || guest.name.charAt(0);
-  tile.appendChild(avatar);
-
-  // Top-left Level Star Badge
-  const badgeWrap = document.createElement("div");
-  badgeWrap.className = "tile-badge-top-left";
-  badgeWrap.innerHTML = `<span class="tile-level-badge">★${guest.level || 1}</span>`;
-  tile.appendChild(badgeWrap);
-
-  // Bottom Name Pill & Mic Status
-  const namePill = document.createElement("div");
-  namePill.className = "tile-name-pill";
-  namePill.innerHTML = `
-    <span class="tile-name-text">${escapeText(guest.name)}</span>
-    ${guest.muted ? '<span class="tile-mic-status">🔇</span>' : ''}
-  `;
-  tile.appendChild(namePill);
-
-  return tile;
-}
-
-function createEmptyTile(slotIndex) {
-  const tile = document.createElement("div");
-  tile.className = "tile-slot tile-empty";
-  tile.dataset.slot = String(slotIndex);
-  tile.innerHTML = `
-    <div class="tile-empty-plus">+</div>
-    <div class="tile-empty-text">Invite</div>
-  `;
-  tile.addEventListener("click", () => {
-    openLayoutSheet();
-  });
-  return tile;
-}
-
-// -----------------------------------------------------------------------------
-// LIVE COMMENTS & SYSTEM EVENTS
-// -----------------------------------------------------------------------------
-
-function addComment(author, message, isSystem = false, badgeText = "★32") {
-  const scroll = $("commentsScroll");
-  if (!scroll) return;
-
-  const item = document.createElement("div");
-  item.className = "comment-item" + (isSystem ? " comment-system" : "");
-
-  if (isSystem) {
-    item.textContent = message;
-  } else {
-    item.innerHTML = `
-      <span class="comment-badge">${escapeText(badgeText)}</span>
-      <span class="comment-username">${escapeText(author)}</span>
-      <span class="comment-text">${escapeText(message)}</span>
+  giftCatalog.forEach(gift => {
+    const card = document.createElement("div");
+    card.className = "gift-card";
+    card.dataset.giftId = gift.id;
+    card.dataset.cost = String(gift.cost);
+    card.innerHTML = `
+      <div class="gift-emoji">${gift.emoji}</div>
+      <div class="gift-name">${escapeText(gift.name)}</div>
+      <div class="gift-cost">${gift.cost} ${gift.cost === 1 ? "Coin" : "Coins"}</div>
     `;
-  }
-
-  scroll.appendChild(item);
-  scroll.scrollTop = scroll.scrollHeight;
+    card.addEventListener("click", () => {
+      sendRealGift(gift.id, gift.cost);
+    });
+    container.appendChild(card);
+  });
 }
 
-// -----------------------------------------------------------------------------
-// GIFTS, COINS & ANIMATIONS
-// -----------------------------------------------------------------------------
+function renderCoinPackages() {
+  const grid = $("coinPackagesGrid");
+  if (!grid) return;
+  grid.innerHTML = "";
 
-function sendGift(giftName, giftEmoji, cost) {
+  coinPackages.forEach(pkg => {
+    const card = document.createElement("div");
+    card.className = "package-card" + (pkg.popular ? " popular" : "");
+    card.innerHTML = `
+      <div class="package-coins">🪙 ${pkg.coins.toLocaleString()}</div>
+      <div style="font-size:11px; color:#aaa;">${escapeText(pkg.label)}</div>
+      <div class="package-price">$${pkg.priceUsd.toFixed(2)}</div>
+    `;
+    card.addEventListener("click", () => {
+      purchaseCoinPackage(pkg.id);
+    });
+    grid.appendChild(card);
+  });
+}
+
+async function purchaseCoinPackage(packageId) {
+  const token = localStorage.getItem("token") || "";
+  if (!token) return alert("Please sign in first.");
+
+  try {
+    const res = await fetch("/api/wallet/recharge", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({ packageId })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      return alert(data.message || "Recharge failed. Please verify payment.");
+    }
+
+    userCoins = data.coins;
+    $("userCoinBalance").textContent = userCoins.toLocaleString();
+    closeRechargeModal();
+    alert(data.message || "Coins successfully credited to your wallet!");
+  } catch (err) {
+    alert("Recharge error. Please check your network connection.");
+  }
+}
+
+async function sendRealGift(giftId, cost) {
   if (userCoins < cost) {
-    alert("Insufficient coins! Please recharge your coin balance.");
+    openRechargeModal();
     return;
   }
 
-  userCoins -= cost;
-  $("userCoinBalance").textContent = userCoins.toLocaleString();
+  const token = localStorage.getItem("token") || "";
+  if (!token || !currentRoom) return;
 
-  hostDiamonds += Math.floor(cost * 0.7);
-  $("diamondCountLabel").textContent = formatNumber(hostDiamonds);
-
-  // Trigger floating banner animation
-  triggerGiftBanner("You", giftName, giftEmoji);
-
-  // Emit to room chat
-  if (socket && currentRoom) {
-    socket.emit("liveChatMessage", {
-      message: `sent ${giftEmoji} ${giftName}!`
+  try {
+    const res = await fetch("/api/wallet/send-gift", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        roomId: currentRoom.id,
+        giftId,
+        recipientId: currentRoom.hostId
+      })
     });
-  }
 
-  addComment("You", `sent ${giftEmoji} ${giftName}!`, false, "💎VIP");
-  closeGiftSheet();
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      if (res.status === 400 && data.message && data.message.includes("Insufficient")) {
+        openRechargeModal();
+      }
+      return alert(data.message || "Could not send gift.");
+    }
+
+    userCoins = data.remainingCoins;
+    $("userCoinBalance").textContent = userCoins.toLocaleString();
+
+    if (data.hostDiamonds !== undefined) {
+      hostDiamonds = data.hostDiamonds;
+      $("diamondCountLabel").textContent = formatNumber(hostDiamonds);
+    }
+
+    triggerGiftBanner("You", data.giftName, data.giftEmoji);
+    closeGiftSheet();
+  } catch (err) {
+    alert("Network error sending gift.");
+  }
 }
 
 function triggerGiftBanner(sender, giftName, giftEmoji) {
@@ -292,22 +240,313 @@ function triggerGiftBanner(sender, giftName, giftEmoji) {
 }
 
 // -----------------------------------------------------------------------------
-// BOTTOM SHEETS
+// STAGE & 9 MULTI-GUEST LAYOUT ENGINE (REAL PARTICIPANTS)
 // -----------------------------------------------------------------------------
 
-function openLayoutSheet() {
-  $("layoutSheetBackdrop").classList.add("open");
-  renderGuestManagement();
-}
-function closeLayoutSheet() {
-  $("layoutSheetBackdrop").classList.remove("open");
+const LAYOUT_CAPACITIES = {
+  "grid-9": 9,
+  "grid-6": 6,
+  "grid-4": 4,
+  "grid-3": 3,
+  "panel": 4,
+  "spotlight": 5,
+  "battle": 2,
+  "top-bottom": 2,
+  "solo": 1
+};
+
+function determineEffectiveMode() {
+  const stageWrapper = $("stageWrapper");
+  if (!stageWrapper) return;
+
+  // Solo mode if current layout is 'solo' OR if there are zero connected guests
+  const isSolo = currentLayout === "solo" || connectedGuests.length === 0;
+
+  if (isSolo) {
+    stageWrapper.classList.remove("mode-guests");
+    stageWrapper.classList.add("mode-solo");
+  } else {
+    stageWrapper.classList.remove("mode-solo");
+    stageWrapper.classList.add("mode-guests");
+  }
+
+  if (currentLayout === "battle" && connectedGuests.length > 0) {
+    $("broadcastSection").classList.add("pk-active");
+  } else {
+    $("broadcastSection").classList.remove("pk-active");
+  }
 }
 
-function openGiftSheet() {
-  $("giftSheetBackdrop").classList.add("open");
+function setLayout(layoutName, emitChange = false) {
+  if (!LAYOUT_CAPACITIES[layoutName]) layoutName = "grid-9";
+  currentLayout = layoutName;
+
+  determineEffectiveMode();
+
+  const stageGrid = $("stageGrid");
+  if (stageGrid) {
+    stageGrid.className = "stage-grid layout-" + currentLayout;
+  }
+
+  document.querySelectorAll(".layout-card").forEach(card => {
+    if (card.dataset.layout === currentLayout) {
+      card.classList.add("selected");
+    } else {
+      card.classList.remove("selected");
+    }
+  });
+
+  renderStageTiles();
+
+  if (emitChange && isHost && socket && currentRoom) {
+    socket.emit("switchLiveLayout", { layout: currentLayout });
+  }
 }
-function closeGiftSheet() {
-  $("giftSheetBackdrop").classList.remove("open");
+
+function renderStageTiles() {
+  const stageGrid = $("stageGrid");
+  if (!stageGrid) return;
+
+  stageGrid.innerHTML = "";
+  participantTileMap.clear();
+
+  const capacity = LAYOUT_CAPACITIES[currentLayout] || 9;
+
+  // Slot 0: Always the HOST
+  const hostSlot = createHostTile();
+  stageGrid.appendChild(hostSlot);
+  if (currentRoom) {
+    participantTileMap.set(String(currentRoom.hostId), 0);
+  }
+
+  // If in Solo layout, render only the host
+  if (capacity === 1) {
+    rebindParticipantMedia();
+    return;
+  }
+
+  // Render slots 1 to capacity - 1
+  for (let slotIndex = 1; slotIndex < capacity; slotIndex++) {
+    const guestIdx = slotIndex - 1;
+    if (guestIdx < connectedGuests.length) {
+      const realGuest = connectedGuests[guestIdx];
+      const guestTile = createGuestTile(realGuest, slotIndex);
+      stageGrid.appendChild(guestTile);
+      participantTileMap.set(String(realGuest.userId), slotIndex);
+    } else {
+      const emptyTile = createEmptyTile(slotIndex);
+      stageGrid.appendChild(emptyTile);
+    }
+  }
+
+  rebindParticipantMedia();
+}
+
+function createHostTile() {
+  const tile = document.createElement("div");
+  tile.className = "tile-slot";
+  tile.dataset.slot = "0";
+  tile.id = "tile_slot_0";
+
+  // Dedicated video element
+  const videoEl = document.createElement("video");
+  videoEl.id = "video_slot_0";
+  videoEl.autoplay = true;
+  videoEl.playsInline = true;
+  videoEl.muted = isHost; // Host mutes local video playback
+  videoEl.style.display = "none";
+  tile.appendChild(videoEl);
+
+  // Dedicated avatar fallback
+  const avatar = document.createElement("div");
+  avatar.className = "tile-avatar-center";
+  avatar.id = "avatar_slot_0";
+  avatar.textContent = isHost ? "You" : "Host";
+  tile.appendChild(avatar);
+
+  // Top-left Host Badge
+  const badgeWrap = document.createElement("div");
+  badgeWrap.className = "tile-badge-top-left";
+  badgeWrap.innerHTML = '<span class="tile-host-tag">Host</span>';
+  tile.appendChild(badgeWrap);
+
+  // Bottom Diamond Icon
+  const diamond = document.createElement("span");
+  diamond.className = "tile-diamond-icon";
+  diamond.textContent = "💎";
+  tile.appendChild(diamond);
+
+  return tile;
+}
+
+function createGuestTile(guest, slotIndex) {
+  const tile = document.createElement("div");
+  tile.className = "tile-slot";
+  tile.dataset.slot = String(slotIndex);
+  tile.id = "tile_slot_" + slotIndex;
+
+  const isCurrentMe = String(guest.userId) === String(currentUserId);
+
+  const videoEl = document.createElement("video");
+  videoEl.id = "video_slot_" + slotIndex;
+  videoEl.autoplay = true;
+  videoEl.playsInline = true;
+  videoEl.muted = isCurrentMe;
+  videoEl.style.display = "none";
+  tile.appendChild(videoEl);
+
+  const avatar = document.createElement("div");
+  avatar.className = "tile-avatar-center";
+  avatar.id = "avatar_slot_" + slotIndex;
+  avatar.textContent = (guest.username || "Guest").charAt(0).toUpperCase();
+  tile.appendChild(avatar);
+
+  const badgeWrap = document.createElement("div");
+  badgeWrap.className = "tile-badge-top-left";
+  badgeWrap.innerHTML = `<span class="tile-level-badge">★1</span>`;
+  tile.appendChild(badgeWrap);
+
+  const namePill = document.createElement("div");
+  namePill.className = "tile-name-pill";
+  namePill.innerHTML = `
+    <span class="tile-name-text">${escapeText(isCurrentMe ? "You" : (guest.username || "Guest"))}</span>
+    ${guest.muted ? '<span class="tile-mic-status">🔇</span>' : ''}
+  `;
+  tile.appendChild(namePill);
+
+  return tile;
+}
+
+function createEmptyTile(slotIndex) {
+  const tile = document.createElement("div");
+  tile.className = "tile-slot tile-empty";
+  tile.dataset.slot = String(slotIndex);
+  tile.id = "tile_slot_" + slotIndex;
+
+  const isHostViewer = isHost;
+  tile.innerHTML = `
+    <div class="tile-empty-plus">+</div>
+    <div class="tile-empty-text">${isHostViewer ? "Invite" : "Join"}</div>
+  `;
+
+  tile.addEventListener("click", () => {
+    if (isHost) {
+      openLayoutSheet();
+    } else {
+      requestToJoinAsGuest();
+    }
+  });
+
+  return tile;
+}
+
+// -----------------------------------------------------------------------------
+// LIVEKIT TRACK MAPPING TO TILES (NO GLOBAL DUMPING)
+// -----------------------------------------------------------------------------
+
+function rebindParticipantMedia() {
+  if (!liveRoom) return;
+
+  // 1. Host local media
+  if (isHost) {
+    const videoEl = $("video_slot_0");
+    const avatarEl = $("avatar_slot_0");
+    const localVideoTrack = localTracks.find(t => t.kind === "video");
+    if (localVideoTrack && videoEl && cameraEnabled) {
+      localVideoTrack.attach(videoEl);
+      videoEl.style.display = "block";
+      if (avatarEl) avatarEl.style.display = "none";
+    }
+  }
+
+  // 2. Approved guest local media
+  if (isApprovedGuest) {
+    const mySlot = participantTileMap.get(String(currentUserId));
+    if (mySlot !== undefined) {
+      const videoEl = $("video_slot_" + mySlot);
+      const avatarEl = $("avatar_slot_" + mySlot);
+      const localVideoTrack = localTracks.find(t => t.kind === "video");
+      if (localVideoTrack && videoEl && cameraEnabled) {
+        localVideoTrack.attach(videoEl);
+        videoEl.style.display = "block";
+        if (avatarEl) avatarEl.style.display = "none";
+      }
+    }
+  }
+
+  // 3. Remote participants (host or guests)
+  if (liveRoom.remoteParticipants) {
+    liveRoom.remoteParticipants.forEach(participant => {
+      attachParticipantTracksToSlot(participant);
+    });
+  }
+}
+
+function attachParticipantTracksToSlot(participant) {
+  const identity = String(participant.identity);
+  const slotIndex = participantTileMap.get(identity);
+  if (slotIndex === undefined) return;
+
+  const videoEl = $("video_slot_" + slotIndex);
+  const avatarEl = $("avatar_slot_" + slotIndex);
+
+  participant.trackPublications.forEach(pub => {
+    if (pub.track) {
+      if (pub.track.kind === "video" && videoEl) {
+        pub.track.attach(videoEl);
+        videoEl.style.display = "block";
+        if (avatarEl) avatarEl.style.display = "none";
+      } else if (pub.track.kind === "audio") {
+        // Ensure audio plays
+        const audioEl = document.createElement("audio");
+        audioEl.autoplay = true;
+        pub.track.attach(audioEl);
+      }
+    }
+  });
+}
+
+// -----------------------------------------------------------------------------
+// LIVE COMMENTS STREAM
+// -----------------------------------------------------------------------------
+
+function addComment(author, message, isSystem = false, badgeText = "★1") {
+  const scroll = $("commentsScroll");
+  if (!scroll) return;
+
+  const item = document.createElement("div");
+  item.className = "comment-item" + (isSystem ? " comment-system" : "");
+
+  if (isSystem) {
+    item.textContent = message;
+  } else {
+    item.innerHTML = `
+      <span class="comment-badge">${escapeText(badgeText)}</span>
+      <span class="comment-username">${escapeText(author)}</span>
+      <span class="comment-text">${escapeText(message)}</span>
+    `;
+  }
+
+  scroll.appendChild(item);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+// -----------------------------------------------------------------------------
+// REAL GUEST REQUESTS & CO-HOST MANAGEMENT
+// -----------------------------------------------------------------------------
+
+function requestToJoinAsGuest() {
+  if (isHost) return;
+  if (!socket || !socket.connected) return alert("Please connect to live stream.");
+
+  socket.emit("requestJoinGuest", {}, res => {
+    if (res && res.ok) {
+      addComment("System", "Guest seat request sent to the host.", true);
+      alert("Your request to join the stage was sent to the host!");
+    } else {
+      alert((res && res.message) || "Could not request guest seat.");
+    }
+  });
 }
 
 function renderGuestManagement() {
@@ -315,66 +554,111 @@ function renderGuestManagement() {
   if (!list) return;
   list.innerHTML = "";
 
-  connectedGuests.forEach((g, idx) => {
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:#22242a; padding:8px 12px; border-radius:10px;";
-    row.innerHTML = `
-      <div style="display:flex; align-items:center; gap:8px;">
-        <span class="tile-level-badge">★${g.level}</span>
-        <span style="font-size:12px; font-weight:600; color:#eee;">${escapeText(g.name)}</span>
-      </div>
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="lobby-btn" style="padding:4px 8px; font-size:11px;" onclick="window.__toggleGuestMute(${idx})">
-          ${g.muted ? "Unmute" : "Mute"}
-        </button>
-        <button type="button" class="lobby-btn" style="padding:4px 8px; font-size:11px; border-color:#ff3b30; color:#ff3b30;" onclick="window.__kickGuest(${idx})">
-          Disconnect
-        </button>
-      </div>
-    `;
-    list.appendChild(row);
-  });
+  if (connectedGuests.length === 0) {
+    list.innerHTML = '<div style="font-size:12px; color:#777;">No guests currently on stage.</div>';
+  } else {
+    connectedGuests.forEach(g => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:#22242a; padding:8px 12px; border-radius:10px;";
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="tile-level-badge">★1</span>
+          <span style="font-size:12px; font-weight:600; color:#eee;">${escapeText(g.username)}</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          ${isHost ? `
+            <button type="button" class="lobby-btn" style="padding:4px 8px; font-size:11px;" onclick="window.__muteGuest('${g.userId}', ${!g.muted})">
+              ${g.muted ? "Unmute" : "Mute"}
+            </button>
+            <button type="button" class="lobby-btn" style="padding:4px 8px; font-size:11px; border-color:#ff3b30; color:#ff3b30;" onclick="window.__kickGuest('${g.userId}')">
+              Remove
+            </button>
+          ` : ''}
+        </div>
+      `;
+      list.appendChild(row);
+    });
+  }
 
-  const inviteAction = document.createElement("button");
-  inviteAction.className = "lobby-btn primary";
-  inviteAction.style.cssText = "width:100%; margin-top:8px; padding:10px;";
-  inviteAction.textContent = "+ Invite Another Guest";
-  inviteAction.onclick = () => {
-    const newGuest = {
-      id: "g_" + Date.now(),
-      name: "Guest " + (connectedGuests.length + 1),
-      level: Math.floor(Math.random() * 40) + 1,
-      avatar: "G",
-      speaking: false,
-      muted: false
-    };
-    connectedGuests.push(newGuest);
-    renderStageTiles();
-    renderGuestManagement();
-    addComment("System", `${newGuest.name} joined the stage!`, true);
-  };
-  list.appendChild(inviteAction);
+  // Render pending requests for host
+  const reqList = $("guestRequestsList");
+  if (!reqList) return;
+  reqList.innerHTML = "";
+
+  if (isHost && guestRequests.length > 0) {
+    const title = document.createElement("h5");
+    title.style.cssText = "font-size:12px; color:#ffd700; margin-bottom:6px;";
+    title.textContent = `Pending Requests (${guestRequests.length})`;
+    reqList.appendChild(title);
+
+    guestRequests.forEach(req => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; align-items:center; justify-content:space-between; background:#28261e; border:1px solid #4a3e1a; padding:8px 12px; border-radius:10px;";
+      row.innerHTML = `
+        <span style="font-size:12px; font-weight:600; color:#fff;">${escapeText(req.username)}</span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="lobby-btn primary" style="padding:4px 10px; font-size:11px;" onclick="window.__approveGuest('${req.userId}')">
+            Approve
+          </button>
+          <button type="button" class="lobby-btn" style="padding:4px 8px; font-size:11px; border-color:#ff3b30; color:#ff3b30;" onclick="window.__rejectGuest('${req.userId}')">
+            Decline
+          </button>
+        </div>
+      `;
+      reqList.appendChild(row);
+    });
+  }
 }
 
-window.__toggleGuestMute = (idx) => {
-  if (connectedGuests[idx]) {
-    connectedGuests[idx].muted = !connectedGuests[idx].muted;
-    renderStageTiles();
-    renderGuestManagement();
-  }
+window.__muteGuest = (userId, muted) => {
+  if (!isHost || !socket) return;
+  socket.emit("muteGuestAudio", { userId, muted }, res => {
+    if (res && res.ok) {
+      const g = connectedGuests.find(x => x.userId === userId);
+      if (g) g.muted = res.muted;
+      renderStageTiles();
+      renderGuestManagement();
+    }
+  });
 };
 
-window.__kickGuest = (idx) => {
-  if (connectedGuests[idx]) {
-    const kicked = connectedGuests.splice(idx, 1)[0];
-    renderStageTiles();
+window.__kickGuest = (userId) => {
+  if (!isHost || !socket) return;
+  socket.emit("removeGuest", { userId }, res => {
+    if (res && res.ok) {
+      connectedGuests = connectedGuests.filter(x => x.userId !== userId);
+      determineEffectiveMode();
+      renderStageTiles();
+      renderGuestManagement();
+    }
+  });
+};
+
+window.__approveGuest = (userId) => {
+  if (!isHost || !socket) return;
+  socket.emit("approveGuestRequest", { userId }, res => {
+    if (res && res.ok) {
+      guestRequests = guestRequests.filter(x => x.userId !== userId);
+      if (res.guest && !connectedGuests.some(x => x.userId === res.guest.userId)) {
+        connectedGuests.push(res.guest);
+      }
+      determineEffectiveMode();
+      renderStageTiles();
+      renderGuestManagement();
+    }
+  });
+};
+
+window.__rejectGuest = (userId) => {
+  if (!isHost || !socket) return;
+  socket.emit("rejectGuestRequest", { userId }, () => {
+    guestRequests = guestRequests.filter(x => x.userId !== userId);
     renderGuestManagement();
-    addComment("System", `${kicked.name} left the stage.`, true);
-  }
+  });
 };
 
 // -----------------------------------------------------------------------------
-// LIVEKIT WEBRTC STREAMING INTEGRATION (PRESERVED)
+// REAL LIVEKIT WEBRTC STREAMING INTEGRATION
 // -----------------------------------------------------------------------------
 
 function stopLocalMedia() {
@@ -392,20 +676,7 @@ function stopLocalMedia() {
   });
   localTracks = [];
 
-  remoteMedia.forEach(item => {
-    try { item.track.detach(item.element); } catch (_) {}
-    item.element.remove();
-  });
-  remoteMedia.clear();
-
-  const localVideo = $("localVideo");
-  if (localVideo) {
-    localVideo.srcObject = null;
-    localVideo.style.display = "none";
-  }
-  const hostAvatar = $("hostTileAvatar");
-  if (hostAvatar) hostAvatar.style.display = "flex";
-
+  isApprovedGuest = false;
   cameraEnabled = true;
   micEnabled = true;
   $("dockMicBtn").classList.remove("active");
@@ -416,7 +687,7 @@ async function startLocalMedia() {
 
   const sdk = window.LiveKit;
   if (!sdk || !sdk.Room || !sdk.createLocalTracks) {
-    console.warn("LiveKit client script not loaded; running with native media simulation.");
+    console.warn("LiveKit client script unavailable; video streaming will be inactive.");
     return;
   }
 
@@ -432,7 +703,7 @@ async function startLocalMedia() {
 
     const credentials = await response.json().catch(() => ({}));
     if (!response.ok) {
-      console.warn("LiveKit token not provided:", credentials.message);
+      console.warn("LiveKit token unavailable:", credentials.message);
       return;
     }
 
@@ -442,45 +713,67 @@ async function startLocalMedia() {
     });
     liveRoom = room;
 
+    // Handle incoming remote tracks (never overwrite host tile blindly)
     room.on(sdk.RoomEvent.TrackSubscribed, (track, publication, participant) => {
-      if (!currentRoom || liveRoom !== room) return;
-
-      const element = document.createElement(
-        track.kind === "video" ? "video" : "audio"
-      );
-      element.autoplay = true;
-      element.playsInline = true;
+      const identity = String(participant.identity);
+      const slotIndex = participantTileMap.get(identity);
+      if (slotIndex === undefined) return;
 
       if (track.kind === "video") {
-        element.style.width = "100%";
-        element.style.height = "100%";
-        element.style.objectFit = "cover";
-
-        // Attach to host or guest slot
-        const hostTile = $("hostTileSlot");
-        if (hostTile && !isHost) {
-          hostTile.appendChild(element);
-          $("hostTileAvatar").style.display = "none";
+        const videoEl = $("video_slot_" + slotIndex);
+        const avatarEl = $("avatar_slot_" + slotIndex);
+        if (videoEl) {
+          track.attach(videoEl);
+          videoEl.style.display = "block";
+          if (avatarEl) avatarEl.style.display = "none";
         }
+      } else if (track.kind === "audio") {
+        const audioEl = document.createElement("audio");
+        audioEl.autoplay = true;
+        track.attach(audioEl);
       }
-
-      track.attach(element);
-      remoteMedia.set(track.sid, { track, element });
-      element.play().catch(() => {});
     });
 
-    room.on(sdk.RoomEvent.TrackUnsubscribed, track => {
-      const item = remoteMedia.get(track.sid);
-      if (item) {
-        try { track.detach(item.element); } catch (_) {}
-        item.element.remove();
-        remoteMedia.delete(track.sid);
+    room.on(sdk.RoomEvent.TrackUnsubscribed, (track, publication, participant) => {
+      const identity = String(participant.identity);
+      const slotIndex = participantTileMap.get(identity);
+      if (slotIndex === undefined) return;
+
+      if (track.kind === "video") {
+        const videoEl = $("video_slot_" + slotIndex);
+        const avatarEl = $("avatar_slot_" + slotIndex);
+        if (videoEl) {
+          try { track.detach(videoEl); } catch (_) {}
+          videoEl.style.display = "none";
+          if (avatarEl) avatarEl.style.display = "flex";
+        }
       }
+    });
+
+    // Real Active Speaker Detection via LiveKit
+    room.on(sdk.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      // Clear speaking glow on all slots
+      document.querySelectorAll(".tile-slot").forEach(tile => {
+        tile.classList.remove("speaking");
+      });
+
+      if (!Array.isArray(speakers)) return;
+
+      speakers.forEach(speaker => {
+        const identity = String(speaker.identity);
+        const slot = participantTileMap.get(identity);
+        if (slot !== undefined) {
+          const tileEl = $("tile_slot_" + slot);
+          if (tileEl) tileEl.classList.add("speaking");
+        }
+      });
     });
 
     await room.connect(credentials.serverUrl, credentials.token);
 
-    if (isHost) {
+    // If host or approved guest, publish local media tracks
+    const canPublish = isHost || isApprovedGuest;
+    if (canPublish) {
       localTracks = await sdk.createLocalTracks({
         audio: true,
         video: { facingMode: "user" }
@@ -488,16 +781,9 @@ async function startLocalMedia() {
 
       for (const track of localTracks) {
         await room.localParticipant.publishTrack(track);
-        if (track.kind === "video") {
-          const localVideo = $("localVideo");
-          if (localVideo) {
-            track.attach(localVideo);
-            localVideo.style.display = "block";
-            const avatar = $("hostTileAvatar");
-            if (avatar) avatar.style.display = "none";
-          }
-        }
       }
+
+      rebindParticipantMedia();
     }
   } catch (error) {
     console.error("LiveKit connection error:", error);
@@ -524,24 +810,32 @@ function showRoom(room) {
     $("topActionBtn").style.background = "#ff5e00";
   }
 
-  setLayout("grid-9");
+  // Set real connected guests from room state
+  connectedGuests = Array.isArray(room.guests) ? [...room.guests] : [];
+  currentLayout = room.layout || "grid-9";
 
-  // Initial welcome comments
+  determineEffectiveMode();
+  setLayout(currentLayout);
+
+  fetchWalletBalance();
+  fetchPackagesAndGifts();
+
   addComment("System", `Welcome to ${room.title || "BENEDICT Live"}!`, true);
-  addComment("Jokers TROUBLE 😡", "followed the LIVE creator", true);
-  addComment("dangerous snow ❄️", "Ok thanks for hosting", false, "★32");
-  addComment("UNKNOWN 🥶", "Live looking great!", false, "★3");
 }
 
 function hideRoom() {
   stopLocalMedia();
   currentRoom = null;
   isHost = false;
+  isApprovedGuest = false;
+  connectedGuests = [];
+  guestRequests = [];
   $("broadcastSection").hidden = true;
   $("lobbySection").hidden = false;
   $("commentsScroll").innerHTML = "";
   closeLayoutSheet();
   closeGiftSheet();
+  closeRechargeModal();
 }
 
 function renderRoomsList() {
@@ -582,10 +876,11 @@ function renderRoomsList() {
 }
 
 // -----------------------------------------------------------------------------
-// SOCKET.IO CONNECTION & EVENTS (100% PRESERVED)
+// SOCKET.IO CONNECTION & REAL EVENT HANDLING
 // -----------------------------------------------------------------------------
 
 function connect() {
+  parseTokenPayload();
   const token = localStorage.getItem("token") || "";
   if (!token) {
     status("Please sign in to BENEDICT before joining Live.");
@@ -629,7 +924,7 @@ function connect() {
   socket.on("liveChatMessage", data => {
     if (!currentRoom || !data || data.roomId !== currentRoom.id) return;
     const authorName = "User " + String(data.userId || "").slice(-4);
-    addComment(authorName, data.message || "", false, "★12");
+    addComment(authorName, data.message || "", false, "★1");
   });
 
   socket.on("liveLike", data => {
@@ -644,6 +939,98 @@ function connect() {
       hideRoom();
       socket.emit("getLiveRooms");
     }
+  });
+
+  // Real Multi-Guest Events
+  socket.on("liveGuestRequestReceived", req => {
+    if (!isHost) return;
+    if (!guestRequests.some(r => r.userId === req.userId)) {
+      guestRequests.push(req);
+      addComment("System", `${req.username} requested to join the stage.`, true);
+      renderGuestManagement();
+    }
+  });
+
+  socket.on("liveGuestApproved", async () => {
+    isApprovedGuest = true;
+    addComment("System", "Your guest seat was approved! Publishing audio and camera…", true);
+    // Restart local media with publishing grant
+    stopLocalMedia();
+    await startLocalMedia();
+  });
+
+  socket.on("liveGuestRejected", () => {
+    alert("The host declined your guest seat request.");
+  });
+
+  socket.on("liveGuestJoined", data => {
+    if (data && data.guest) {
+      if (!connectedGuests.some(g => g.userId === data.guest.userId)) {
+        connectedGuests.push(data.guest);
+      }
+      addComment("System", `${data.guest.username} joined the stage!`, true);
+      determineEffectiveMode();
+      renderStageTiles();
+      renderGuestManagement();
+    }
+  });
+
+  socket.on("liveGuestLeft", data => {
+    if (data && data.userId) {
+      const g = connectedGuests.find(x => x.userId === data.userId);
+      connectedGuests = connectedGuests.filter(x => x.userId !== data.userId);
+      if (g) addComment("System", `${g.username} left the stage.`, true);
+
+      if (String(data.userId) === String(currentUserId)) {
+        isApprovedGuest = false;
+        stopLocalMedia();
+        startLocalMedia();
+      }
+
+      determineEffectiveMode();
+      renderStageTiles();
+      renderGuestManagement();
+    }
+  });
+
+  socket.on("liveGuestKicked", () => {
+    isApprovedGuest = false;
+    alert("You were removed from the guest stage.");
+    stopLocalMedia();
+    startLocalMedia();
+  });
+
+  socket.on("liveGuestMuteChanged", data => {
+    if (data && data.userId) {
+      const g = connectedGuests.find(x => x.userId === data.userId);
+      if (g) {
+        g.muted = !!data.muted;
+        renderStageTiles();
+      }
+      if (String(data.userId) === String(currentUserId)) {
+        micEnabled = !data.muted;
+        $("dockMicBtn").textContent = micEnabled ? "🎤" : "🔇";
+      }
+    }
+  });
+
+  socket.on("liveLayoutChanged", data => {
+    if (data && data.layout) {
+      setLayout(data.layout, false);
+    }
+  });
+
+  // Real Verified Gift Broadcast Event
+  socket.on("liveGiftSent", data => {
+    if (!currentRoom || !data || data.roomId !== currentRoom.id) return;
+    if (data.senderId !== currentUserId) {
+      triggerGiftBanner(data.senderName, data.giftName, data.giftEmoji);
+    }
+    if (data.hostDiamonds !== undefined) {
+      hostDiamonds = data.hostDiamonds;
+      $("diamondCountLabel").textContent = formatNumber(hostDiamonds);
+    }
+    addComment(data.senderName, `sent ${data.giftEmoji} ${data.giftName}!`, false, "💎VIP");
   });
 }
 
@@ -682,18 +1069,7 @@ $("topActionBtn").addEventListener("click", () => {
       socket.emit("getLiveRooms");
     });
   } else {
-    // Request to join multi-guest
-    const name = "You (" + (localStorage.getItem("username") || "Guest") + ")";
-    connectedGuests.push({
-      id: "guest_me",
-      name,
-      level: 25,
-      avatar: "Y",
-      speaking: false,
-      muted: false
-    });
-    renderStageTiles();
-    addComment("System", `${name} joined the multi-guest stage!`, true);
+    requestToJoinAsGuest();
   }
 });
 
@@ -714,6 +1090,10 @@ $("exitLiveBtn").addEventListener("click", () => {
 
 // Dock Mic Toggle
 $("dockMicBtn").addEventListener("click", async () => {
+  if (!isHost && !isApprovedGuest) {
+    return alert("Join the stage as a host or guest to use microphone.");
+  }
+
   micEnabled = !micEnabled;
   $("dockMicBtn").textContent = micEnabled ? "🎤" : "🔇";
   if (!micEnabled) {
@@ -737,12 +1117,40 @@ $("layoutSheetBackdrop").addEventListener("click", (e) => {
   if (e.target === $("layoutSheetBackdrop")) closeLayoutSheet();
 });
 
+function openLayoutSheet() {
+  $("layoutSheetBackdrop").classList.add("open");
+  renderGuestManagement();
+}
+function closeLayoutSheet() {
+  $("layoutSheetBackdrop").classList.remove("open");
+}
+
+function openGiftSheet() {
+  $("giftSheetBackdrop").classList.add("open");
+  fetchWalletBalance();
+}
+function closeGiftSheet() {
+  $("giftSheetBackdrop").classList.remove("open");
+}
+
+function openRechargeModal() {
+  $("rechargeModalBackdrop").classList.add("open");
+}
+function closeRechargeModal() {
+  $("rechargeModalBackdrop").classList.remove("open");
+}
+
+$("closeRechargeModal").addEventListener("click", closeRechargeModal);
+$("rechargeModalBackdrop").addEventListener("click", (e) => {
+  if (e.target === $("rechargeModalBackdrop")) closeRechargeModal();
+});
+
 // Layout selector clicks
 document.querySelectorAll(".layout-card").forEach(card => {
   card.addEventListener("click", () => {
     const layout = card.dataset.layout;
     if (layout) {
-      setLayout(layout);
+      setLayout(layout, true);
       closeLayoutSheet();
     }
   });
@@ -750,7 +1158,7 @@ document.querySelectorAll(".layout-card").forEach(card => {
 
 // Dock Gift & Rose buttons
 $("dockRoseBtn").addEventListener("click", () => {
-  sendGift("Rose", "🌹", 1);
+  sendRealGift("gift_rose", 1);
 });
 $("dockGiftBtn").addEventListener("click", openGiftSheet);
 $("closeGiftSheet").addEventListener("click", closeGiftSheet);
@@ -758,19 +1166,9 @@ $("giftSheetBackdrop").addEventListener("click", (e) => {
   if (e.target === $("giftSheetBackdrop")) closeGiftSheet();
 });
 
-document.querySelectorAll(".gift-card").forEach(card => {
-  card.addEventListener("click", () => {
-    const cost = parseInt(card.dataset.cost, 10) || 1;
-    const name = card.dataset.name || "Gift";
-    const emoji = card.dataset.emoji || "🎁";
-    sendGift(name, emoji, cost);
-  });
-});
-
 $("rechargeCoinsBtn").addEventListener("click", () => {
-  userCoins += 1000;
-  $("userCoinBalance").textContent = userCoins.toLocaleString();
-  alert("Recharged 1,000 coins successfully! Current balance: " + userCoins.toLocaleString());
+  closeGiftSheet();
+  openRechargeModal();
 });
 
 $("dockShareBtn").addEventListener("click", () => {
@@ -798,7 +1196,7 @@ $("chatSubmitForm").addEventListener("submit", (e) => {
     if (res && !res.ok) alert(res.message || "Failed to send comment.");
   });
 
-  addComment("You", message, false, "★25");
+  addComment(currentUsername || "You", message, false, "★1");
   input.value = "";
 });
 
