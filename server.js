@@ -23,7 +23,11 @@ const liveRooms = new Map();
 function publicLiveRooms() {
   return [...liveRooms.values()].map(r => ({
     id: r.id, title: r.title, hostId: r.hostId,
-    createdAt: r.createdAt, viewerCount: r.viewers.size
+    createdAt: r.createdAt, viewerCount: r.viewers.size,
+    layout: r.layout || "grid-9",
+    guests: r.guests ? [...r.guests.values()].map(g => ({
+      userId: g.userId, username: g.username, profilePicture: g.profilePicture, muted: !!g.muted
+    })) : []
   }));
 }
 
@@ -61,6 +65,13 @@ function leaveLiveRoom(socket) {
     return;
   }
   room.viewers.delete(socket.id);
+  if (room.guests && room.guests.has(socket.data.userId)) {
+    room.guests.delete(socket.data.userId);
+    io.to("live:" + id).emit("liveGuestLeft", { roomId: id, userId: socket.data.userId });
+  }
+  if (room.guestRequests) {
+    room.guestRequests.delete(socket.data.userId);
+  }
   socket.leave("live:" + id);
   io.to("live:" + id).emit("liveViewerCount", {
     roomId: id, viewerCount: room.viewers.size
@@ -73,6 +84,7 @@ function leaveLiveRoom(socket) {
 const authRoutes = require("./routes/auth");
 const profileRoutes = require("./routes/profile");
 const postRoutes = require("./routes/posts");
+const walletRoutes = require("./routes/wallet");
 const newsRoutes = require("./routes/news");
 const usersRoutes = require("./routes/users");
 const notificationRoutes = require("./routes/notifications");
@@ -187,6 +199,7 @@ mongoose
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/posts", postRoutes);
+app.use("/api/wallet", walletRoutes);
 app.use("/api/reports", require("./routes/reports"));
 app.use("/api/admin", require("./routes/admin"));
 app.use("/api/news", newsRoutes);
@@ -225,6 +238,8 @@ app.post("/api/live/token", requireAuth, async (req, res) => {
     }
 
     const isHost = String(room.hostId) === String(req.userId);
+    const isGuest = room.guests && room.guests.has(String(req.userId));
+    const canPublish = isHost || isGuest;
 
     // Only the host or a currently connected room participant may get a token.
     const isRoomMember = [...room.viewers].some((socketId) => {
@@ -247,9 +262,9 @@ app.post("/api/live/token", requireAuth, async (req, res) => {
     token.addGrant({
       roomJoin: true,
       room: room.id,
-      canPublish: isHost,
+      canPublish: canPublish,
       canSubscribe: true,
-      canPublishData: false
+      canPublishData: true
     });
 
     const jwtToken = await token.toJwt();
@@ -257,7 +272,7 @@ app.post("/api/live/token", requireAuth, async (req, res) => {
     return res.json({
       serverUrl: livekitUrl,
       token: jwtToken,
-      role: isHost ? "host" : "viewer"
+      role: isHost ? "host" : (isGuest ? "guest" : "viewer")
     });
   } catch (error) {
     console.error("BENEDICT Live token error:", error);
@@ -340,7 +355,8 @@ io.on("connection", (socket) => {
     const id = crypto.randomBytes(8).toString("hex");
     const room = {
       id, title, hostId: socket.data.userId, hostSocketId: socket.id,
-      createdAt: new Date().toISOString(), viewers: new Set([socket.id])
+      createdAt: new Date().toISOString(), viewers: new Set([socket.id]),
+      guests: new Map(), guestRequests: new Map(), layout: "grid-9"
     };
     liveRooms.set(id, room);
     socket.data.liveRoomId = id;
@@ -375,7 +391,11 @@ io.on("connection", (socket) => {
     broadcastLiveRooms();
     reply({ ok: true, room: {
       id, title: room.title, hostId: room.hostId,
-      createdAt: room.createdAt, viewerCount: room.viewers.size
+      createdAt: room.createdAt, viewerCount: room.viewers.size,
+      layout: room.layout || "grid-9",
+      guests: room.guests ? [...room.guests.values()].map(g => ({
+        userId: g.userId, username: g.username, profilePicture: g.profilePicture, muted: !!g.muted
+      })) : []
     }});
   });
 
@@ -435,6 +455,139 @@ io.on("connection", (socket) => {
     reply({ ok: true });
   });
 
+
+
+  // BENEDICT Multi-Guest Live Coordination
+  socket.on("requestJoinGuest", async (data, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (!room) return reply({ ok: false, message: "No active room." });
+    if (room.hostId === socket.data.userId) return reply({ ok: false, message: "Host cannot join as guest." });
+    if (room.guests && room.guests.has(socket.data.userId)) return reply({ ok: false, message: "Already a guest on stage." });
+
+    const user = await User.findById(socket.data.userId).select("username profilePicture");
+    const reqData = {
+      userId: socket.data.userId,
+      socketId: socket.id,
+      username: user ? user.username : ("User " + String(socket.data.userId).slice(-4)),
+      profilePicture: user ? user.profilePicture : "",
+      requestedAt: new Date().toISOString()
+    };
+    if (!room.guestRequests) room.guestRequests = new Map();
+    room.guestRequests.set(socket.data.userId, reqData);
+
+    const hostSocket = io.sockets.sockets.get(room.hostSocketId);
+    if (hostSocket) {
+      hostSocket.emit("liveGuestRequestReceived", reqData);
+    }
+    reply({ ok: true, message: "Request sent to host." });
+  });
+
+  socket.on("approveGuestRequest", (data, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (!room || room.hostSocketId !== socket.id) return reply({ ok: false, message: "Only the host can approve guests." });
+    const targetUserId = data && data.userId;
+    const reqData = targetUserId && room.guestRequests && room.guestRequests.get(targetUserId);
+    if (!reqData) return reply({ ok: false, message: "Guest request not found." });
+
+    room.guestRequests.delete(targetUserId);
+    if (!room.guests) room.guests = new Map();
+    const guestInfo = {
+      userId: reqData.userId,
+      socketId: reqData.socketId,
+      username: reqData.username,
+      profilePicture: reqData.profilePicture,
+      muted: false,
+      joinedAt: new Date().toISOString()
+    };
+    room.guests.set(targetUserId, guestInfo);
+
+    io.to("live:" + id).emit("liveGuestJoined", {
+      roomId: id,
+      guest: {
+        userId: guestInfo.userId,
+        username: guestInfo.username,
+        profilePicture: guestInfo.profilePicture,
+        muted: false
+      }
+    });
+
+    const guestSocket = io.sockets.sockets.get(reqData.socketId);
+    if (guestSocket) {
+      guestSocket.emit("liveGuestApproved", { roomId: id });
+    }
+    reply({ ok: true, guest: guestInfo });
+  });
+
+  socket.on("rejectGuestRequest", (data, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (!room || room.hostSocketId !== socket.id) return reply({ ok: false, message: "Only the host can reject guests." });
+    const targetUserId = data && data.userId;
+    const reqData = targetUserId && room.guestRequests && room.guestRequests.get(targetUserId);
+    if (reqData) {
+      room.guestRequests.delete(targetUserId);
+      const guestSocket = io.sockets.sockets.get(reqData.socketId);
+      if (guestSocket) guestSocket.emit("liveGuestRejected", { roomId: id });
+    }
+    reply({ ok: true });
+  });
+
+  socket.on("removeGuest", (data, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (!room || room.hostSocketId !== socket.id) return reply({ ok: false, message: "Only the host can remove guests." });
+    const targetUserId = data && data.userId;
+    const guest = targetUserId && room.guests && room.guests.get(targetUserId);
+    if (guest) {
+      room.guests.delete(targetUserId);
+      io.to("live:" + id).emit("liveGuestLeft", { roomId: id, userId: targetUserId });
+      const guestSocket = io.sockets.sockets.get(guest.socketId);
+      if (guestSocket) guestSocket.emit("liveGuestKicked", { roomId: id });
+    }
+    reply({ ok: true });
+  });
+
+  socket.on("leaveGuestStage", ack => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (room && room.guests && room.guests.has(socket.data.userId)) {
+      room.guests.delete(socket.data.userId);
+      io.to("live:" + id).emit("liveGuestLeft", { roomId: id, userId: socket.data.userId });
+    }
+    reply({ ok: true });
+  });
+
+  socket.on("muteGuestAudio", (data, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (!room || room.hostSocketId !== socket.id) return reply({ ok: false, message: "Only the host can mute guests." });
+    const targetUserId = data && data.userId;
+    const guest = targetUserId && room.guests && room.guests.get(targetUserId);
+    if (guest) {
+      guest.muted = data.muted !== undefined ? !!data.muted : !guest.muted;
+      io.to("live:" + id).emit("liveGuestMuteChanged", { roomId: id, userId: targetUserId, muted: guest.muted });
+    }
+    reply({ ok: true, muted: guest ? guest.muted : false });
+  });
+
+  socket.on("switchLiveLayout", (data, ack) => {
+    const reply = typeof ack === "function" ? ack : () => {};
+    const id = socket.data.liveRoomId;
+    const room = id && liveRooms.get(id);
+    if (!room || room.hostSocketId !== socket.id) return reply({ ok: false, message: "Only the host can switch layout." });
+    const layout = data && typeof data.layout === "string" ? data.layout : "grid-9";
+    room.layout = layout;
+    io.to("live:" + id).emit("liveLayoutChanged", { roomId: id, layout });
+    reply({ ok: true, layout });
+  });
 
   // Personal room so the server can push notifications to one user.
   socket.join("user:" + socket.data.userId);
