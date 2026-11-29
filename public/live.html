@@ -2,100 +2,1284 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
 <title>BENEDICT Live</title>
 <link rel="stylesheet" href="/style.css?v=5">
 <style>
-:root{color-scheme:dark;--gold:#d4af37;--bg:#090909;--panel:#151515;--muted:#aaa}
-body{margin:0;background:var(--bg);color:#f7f3e8;font-family:Arial,sans-serif}
-.live-wrap{max-width:1000px;margin:auto;padding:18px 14px 100px}
-.live-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #39301b;padding:10px 0 18px}
-.live-brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:22px}
-.live-brand small{display:block;font-size:10px;letter-spacing:3px;color:#eee;margin-top:5px}
-.live-back,.live-btn{border:1px solid var(--gold);border-radius:10px;padding:11px 14px;background:#17140b;color:var(--gold);font-weight:bold;cursor:pointer}
-.live-btn.primary{background:var(--gold);color:#111}
-.live-btn:disabled{opacity:.45;cursor:not-allowed}
-.live-heading{font-size:25px;margin:24px 0 6px}
-.live-sub{color:var(--muted);line-height:1.5;margin:0 0 18px}
-.live-status{padding:10px 12px;border:1px solid #3a3320;border-radius:10px;color:#d9c783;background:#111;margin:15px 0}
-.live-create,.live-stage,.live-chat,.live-room{background:var(--panel);border:1px solid #332b18;border-radius:15px;padding:16px;margin:14px 0}
-.live-create label{display:block;color:#ddd;font-size:13px;margin-bottom:8px}
-.live-create input,.live-chat input{width:100%;box-sizing:border-box;background:#090909;border:1px solid #49402a;border-radius:9px;color:#fff;padding:13px;font-size:16px;margin-bottom:12px}
-.live-actions{display:flex;flex-wrap:wrap;gap:9px}
-.live-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px}
-.live-section-title h2{font-size:19px}
-.live-room-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.live-room{margin:0;padding:15px}
-.live-live{color:#ff6262;font-size:11px;font-weight:bold;letter-spacing:1px}
-.live-room h3{overflow-wrap:anywhere;margin:10px 0}
-.live-meta{color:#aaa;font-size:13px;margin:8px 0 14px}
-.live-stage{min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at center,#28210e,#0b0b0b 70%);gap:10px}
-.live-orb{width:64px;height:64px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:26px}
-.live-chat{display:none}
-.live-chat-log{height:190px;overflow-y:auto;background:#0b0b0b;border-radius:9px;padding:10px;margin:12px 0}
-.live-message{font-size:14px;line-height:1.45;margin:7px 0;overflow-wrap:anywhere}
-.live-message strong{color:var(--gold)}
-.live-chat-form{display:flex;gap:8px}
-.live-chat-form input{margin:0;min-width:0}
-.live-notice{color:#aaa;font-size:12px;line-height:1.5;margin-top:14px}
-@media(max-width:480px){.live-wrap{padding:12px 10px 90px}.live-heading{font-size:22px}.live-create,.live-stage,.live-chat{padding:13px}.live-back,.live-btn{padding:10px 11px}}
+:root {
+  --gold: #d4af37;
+  --gold-glow: rgba(212, 175, 55, 0.4);
+  --bg: #000000;
+  --tile-bg: #23252b;
+  --tile-empty: #1a1b1f;
+  --speaker-cyan: #00f2fe;
+  --text-main: #ffffff;
+  --text-muted: #8e8e93;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #000000;
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+  user-select: none;
+}
+.live-app {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* LOBBY / PRE-JOIN VIEW */
+.live-lobby {
+  padding: 24px 18px 40px;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.lobby-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #292416;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.lobby-brand {
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--gold);
+  font-size: 20px;
+}
+.lobby-brand small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #bbb;
+  margin-top: 4px;
+}
+.lobby-btn {
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: #17140b;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.lobby-btn.primary {
+  background: var(--gold);
+  color: #111;
+  border: none;
+}
+.lobby-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lobby-create-card {
+  background: #121316;
+  border: 1px solid #2e2818;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+.lobby-input {
+  width: 100%;
+  background: #080808;
+  border: 1px solid #3d351f;
+  border-radius: 10px;
+  color: #fff;
+  padding: 13px 14px;
+  font-size: 15px;
+  margin: 8px 0 14px;
+  outline: none;
+}
+.lobby-input:focus {
+  border-color: var(--gold);
+}
+.lobby-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.room-card {
+  background: #141518;
+  border: 1px solid #26272b;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.room-live-badge {
+  color: #ff3b30;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.room-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #eee;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.room-viewers {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+/* =======================================================
+   TIKTOK LIVE BROADCAST STAGE
+   ======================================================= */
+.live-broadcast {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #000;
+}
+
+/* TOP STATUS BAR */
+.live-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 10px 12px 6px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 30;
+  pointer-events: none;
+}
+.live-top-bar * {
+  pointer-events: auto;
+}
+.host-pill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.host-capsule {
+  display: flex;
+  align-items: center;
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 3px 10px 3px 3px;
+  gap: 8px;
+}
+.host-avatar-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+.host-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2b2c30;
+  display: block;
+}
+.host-mic-badge {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 13px;
+  height: 13px;
+  background: #ff3b30;
+  border: 1.5px solid #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  color: #fff;
+}
+.host-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 60px;
+}
+.host-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.1;
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.host-diamonds {
+  font-size: 10px;
+  color: #ffd700;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.host-join-btn {
+  background: #ff5e00;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.host-join-btn:hover {
+  background: #ff701e;
+}
+.league-badge {
+  align-self: flex-start;
+  background: rgba(26, 27, 32, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #d8d8de;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.top-right-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.top-right-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.viewer-avatars {
+  display: flex;
+  align-items: center;
+}
+.viewer-mini-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #000;
+  margin-left: -7px;
+  background: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+}
+.viewer-mini-avatar:first-child {
+  margin-left: 0;
+}
+.viewer-mini-avatar.rank-1 { background: #ffd700; color: #111; }
+.viewer-mini-avatar.rank-2 { background: #c0c0c0; color: #111; }
+.viewer-mini-avatar.rank-3 { background: #cd7f32; color: #fff; }
+
+.viewer-count-pill {
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.icon-btn-round {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mission-badge {
+  background: rgba(26, 27, 32, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* =======================================================
+   MULTI-GUEST STAGE CONTAINER
+   ======================================================= */
+.stage-wrapper {
+  position: relative;
+  width: 100%;
+  transition: all 0.25s ease;
+  z-index: 10;
+}
+
+/* SOLO MODE: Full screen background video */
+.stage-wrapper.mode-solo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  z-index: 1;
+}
+.stage-wrapper.mode-solo .stage-grid {
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  gap: 0;
+}
+.stage-wrapper.mode-solo .tile-slot {
+  border-radius: 0;
+  background: #0a0a0c;
+}
+
+/* MULTI-GUEST MODE: Compact upper stage */
+.stage-wrapper.mode-guests {
+  margin-top: 64px;
+  height: 52vh;
+  max-height: 480px;
+  min-height: 310px;
+  padding: 4px 6px;
+  flex-shrink: 0;
+}
+.stage-wrapper.mode-guests .stage-grid {
+  height: 100%;
+  width: 100%;
+}
+
+/* 9 LAYOUT DEFINITIONS */
+.stage-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* 1. Grid 9 (3x3) - EXACT MATCH FOR TIKTOK SCREENSHOT */
+.stage-grid.layout-grid-9 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+}
+
+/* 2. Grid 6 (3x2) */
+.stage-grid.layout-grid-6 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+}
+
+/* 3. Grid 4 (2x2) */
+.stage-grid.layout-grid-4 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+}
+
+/* 4. Grid 3 (1 Top Host + 2 Bottom Guests) */
+.stage-grid.layout-grid-3 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 1.4fr 1fr;
+  gap: 6px;
+}
+.stage-grid.layout-grid-3 .tile-slot[data-slot="0"] {
+  grid-column: span 2;
+}
+
+/* 5. Panel (1 Host Left 67% + Vertical Stack Right 33%) */
+.stage-grid.layout-panel {
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+}
+.stage-grid.layout-panel .tile-slot[data-slot="0"] {
+  grid-row: span 3;
+}
+
+/* 6. Spotlight (1 Hero Top + Bottom Horizontal Strip) */
+.stage-grid.layout-spotlight {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 2.2fr 1fr;
+  gap: 6px;
+}
+.stage-grid.layout-spotlight .tile-slot[data-slot="0"] {
+  grid-column: span 4;
+}
+
+/* 7. Side-by-Side (1v1 Battle / PK) */
+.stage-grid.layout-battle {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 4px;
+}
+
+/* 8. Top-Bottom (2-Seat Vertical Split) */
+.stage-grid.layout-top-bottom {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+}
+
+/* 9. Solo (Single Host) */
+.stage-grid.layout-solo {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  gap: 0;
+}
+
+/* TILE SLOT COMPONENT */
+.tile-slot {
+  position: relative;
+  background: var(--tile-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  transition: border 0.15s ease, box-shadow 0.15s ease;
+}
+.tile-slot.speaking {
+  border: 2px solid var(--speaker-cyan) !important;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5) !important;
+}
+.tile-slot video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tile-avatar-center {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #33363e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.stage-grid.layout-grid-9 .tile-avatar-center {
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+.stage-grid.layout-battle .tile-avatar-center,
+.stage-grid.layout-panel .tile-slot[data-slot="0"] .tile-avatar-center {
+  width: 72px;
+  height: 72px;
+  font-size: 26px;
+}
+
+/* Tile Badges */
+.tile-badge-top-left {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tile-host-tag {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.tile-level-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0088ff;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+.tile-diamond-icon {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  font-size: 11px;
+  z-index: 5;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+}
+.tile-name-pill {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  z-index: 5;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.tile-name-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile-mic-status {
+  font-size: 9px;
+  color: #ff3b30;
+  flex-shrink: 0;
+}
+
+/* Empty Invite Tile */
+.tile-empty {
+  background: var(--tile-empty);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  flex-direction: column;
+  gap: 3px;
+  color: #71727a;
+}
+.tile-empty:active {
+  background: #202227;
+}
+.tile-empty-plus {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+}
+.tile-empty-text {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* PK BATTLE BAR */
+.pk-bar-container {
+  display: none;
+  width: 100%;
+  height: 18px;
+  background: #111;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 4px;
+  border-radius: 9px;
+}
+.pk-active .pk-bar-container {
+  display: flex;
+}
+.pk-bar-left {
+  height: 100%;
+  background: linear-gradient(90deg, #ff2a54, #ff5e00);
+  width: 50%;
+  transition: width 0.3s;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.pk-bar-right {
+  height: 100%;
+  background: linear-gradient(90deg, #0088ff, #00f2fe);
+  width: 50%;
+  transition: width 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* =======================================================
+   COMMENTS & ACTIVITY SECTION
+   ======================================================= */
+.comments-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 12px 68px;
+  z-index: 20;
+  pointer-events: none;
+}
+.comments-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 15%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%);
+}
+.comments-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* SOLO MODE OVERLAY FOR COMMENTS */
+.stage-wrapper.mode-solo ~ .comments-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 320px;
+  height: 260px;
+  padding-bottom: 70px;
+}
+
+/* Individual Comment Line */
+.comment-item {
+  display: inline-flex;
+  align-items: flex-start;
+  background: rgba(15, 16, 20, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 4px 10px;
+  max-width: 90%;
+  font-size: 12px;
+  line-height: 1.35;
+  animation: commentFadeIn 0.2s ease;
+  word-break: break-word;
+}
+@keyframes commentFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.comment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #1877f2;
+  border-radius: 8px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.comment-badge.rank-1 {
+  background: #ff3b30;
+}
+.comment-username {
+  font-weight: 700;
+  color: #a0a6b5;
+  margin-right: 5px;
+}
+.comment-text {
+  color: #ffffff;
+}
+.comment-system {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffd700;
+  font-style: italic;
+  font-size: 11px;
+}
+
+/* FLOATING GIFT ANIMATION CONTAINER */
+.gift-fly-container {
+  position: absolute;
+  top: 25%;
+  left: 12px;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gift-banner {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.85), rgba(20, 20, 20, 0.9));
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 4px 14px 4px 6px;
+  color: #fff;
+  gap: 8px;
+  animation: giftSlideIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+@keyframes giftSlideIn {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.gift-banner-icon {
+  font-size: 24px;
+}
+.gift-banner-info strong {
+  font-size: 12px;
+  display: block;
+}
+.gift-banner-info span {
+  font-size: 10px;
+  color: #f7e6a1;
+}
+
+/* =======================================================
+   BOTTOM FLOATING ACTION DOCK
+   ======================================================= */
+.live-dock {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 8px 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+  z-index: 30;
+  gap: 8px;
+}
+.dock-input-capsule {
+  flex: 1;
+  background: rgba(30, 31, 36, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8e8e93;
+}
+.dock-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 13px;
+}
+.dock-input::placeholder {
+  color: #8e8e93;
+}
+.dock-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(30, 31, 36, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s;
+}
+.dock-btn:active {
+  transform: scale(0.92);
+}
+.dock-btn.gold {
+  color: var(--gold);
+}
+.dock-btn.active {
+  background: var(--gold);
+  color: #111;
+}
+
+/* =======================================================
+   BOTTOM SHEETS / DRAWERS (LAYOUTS, GUESTS, GIFTS)
+   ======================================================= */
+.live-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+}
+.live-sheet-backdrop.open {
+  display: flex;
+}
+.live-sheet {
+  width: 100%;
+  max-height: 75vh;
+  background: #17181c;
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid #2e2f36;
+  padding: 16px 18px 30px;
+  overflow-y: auto;
+  animation: sheetSlideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: #44464f;
+  margin: 0 auto 14px;
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.sheet-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+.sheet-close {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* Layout Selector Cards inside Sheet */
+.layout-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.layout-card {
+  background: #22242a;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.layout-card.selected {
+  border-color: var(--gold);
+  background: #2a2820;
+}
+.layout-icon-box {
+  width: 44px;
+  height: 38px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  display: grid;
+  padding: 2px;
+  gap: 2px;
+  background: #151619;
+}
+.layout-card.selected .layout-icon-box {
+  border-color: var(--gold);
+}
+.layout-card span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ddd;
+}
+
+/* Layout Mini-Icons inside Box */
+.icon-grid-9 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.icon-grid-9 div, .icon-grid-6 div, .icon-grid-4 div, .icon-grid-3 div, .icon-panel div, .icon-spotlight div, .icon-battle div, .icon-solo div {
+  background: #555;
+  border-radius: 1px;
+}
+.icon-grid-6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+.icon-grid-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+.icon-battle { grid-template-columns: 1fr 1fr; }
+.icon-panel { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(3, 1fr); }
+.icon-panel div:first-child { grid-row: span 3; background: var(--gold); }
+.icon-spotlight { grid-template-columns: repeat(3, 1fr); grid-template-rows: 2fr 1fr; }
+.icon-spotlight div:first-child { grid-column: span 3; background: var(--gold); }
+.icon-solo { grid-template-columns: 1fr; }
+.icon-solo div { background: var(--gold); }
+
+/* Gift Drawer */
+.gift-wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #22242a;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.gift-coins {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffd700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.recharge-btn {
+  background: var(--gold);
+  color: #111;
+  border: none;
+  border-radius: 14px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gift-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.gift-card {
+  background: #202227;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.gift-card:active {
+  transform: scale(0.95);
+  border-color: var(--gold);
+}
+.gift-emoji {
+  font-size: 28px;
+}
+.gift-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #eee;
+}
+.gift-cost {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffd700;
+}
 </style>
 </head>
 <body>
-<main class="live-wrap">
-  <header class="live-top">
-    <div class="live-brand">BENEDICT<small>LIVE · CONNECT IN REAL TIME</small></div>
-    <button class="live-back" id="backBtn" type="button">← Back</button>
-  </header>
+<div class="live-app">
 
-  <h1 class="live-heading">Go live. Bring people together.</h1>
-  <p class="live-sub">Start a room, welcome viewers, share comments and reactions.</p>
-  <div class="live-status" id="liveStatus" role="status">Connecting securely to BENEDICT Live…</div>
+  <!-- ================= LOBBY SCREEN ================= -->
+  <main class="live-lobby" id="lobbySection">
+    <header class="lobby-header">
+      <div class="lobby-brand">BENEDICT<small>LIVE BROADCAST</small></div>
+      <button class="lobby-btn" id="lobbyBackBtn" type="button">← Back</button>
+    </header>
 
-  <section class="live-create">
-    <label for="liveTitle">Your live title</label>
-    <input id="liveTitle" maxlength="80" placeholder="What are you going live about?" autocomplete="off">
-    <div class="live-actions">
-      <button class="live-btn primary" id="startBtn" type="button" disabled>● Go Live</button>
-      <button class="live-btn" id="refreshBtn" type="button">Refresh rooms</button>
+    <div class="lobby-create-card">
+      <h2 style="font-size: 18px; margin-bottom: 4px; color: var(--gold);">Start Broadcast</h2>
+      <p style="font-size: 12px; color: #aaa; margin-bottom: 12px;">Create a live room with multi-guest seats, LiveKit video, and TikTok-style interactive stage.</p>
+      <input class="lobby-input" id="liveTitleInput" maxlength="80" placeholder="Stream Title (e.g. Exclusive Live Session)" autocomplete="off">
+      <div style="display: flex; gap: 8px;">
+        <button class="lobby-btn primary" id="goLiveBtn" type="button">● Go LIVE</button>
+        <button class="lobby-btn" id="refreshRoomsBtn" type="button">Refresh</button>
+      </div>
+      <div id="lobbyStatus" style="font-size: 12px; color: var(--gold); margin-top: 10px;">Connecting to Live server…</div>
     </div>
-    <p class="live-notice">Room creation, comments and reactions are available through the Live room service. Camera and microphone broadcasting are not connected yet.</p>
-  </section>
 
-  <section id="activeSection" hidden>
-    <div class="live-section-title"><h2 id="activeTitle">Your live room</h2><span id="viewerCount">1 in room</span></div>
-    <div class="live-stage" id="liveStage" style="position:relative;overflow:hidden;min-height:280px;background:#080808">
-      <video id="localVideo" autoplay playsinline muted style="display:none;width:100%;height:100%;min-height:280px;max-height:65vh;object-fit:cover"></video>
-      <div class="live-orb" id="liveOrb">B</div>
-      <strong id="stageTitle">BENEDICT Live</strong>
-      <span id="stageState">Live room active · Camera not started</span>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <h3 style="font-size: 15px; font-weight: 700;">Live Now</h3>
+      <span id="roomCountLabel" style="font-size: 12px; color: #888;">0 rooms</span>
     </div>
-    <div class="live-actions" id="mediaControls" hidden>
-      <button class="live-btn" id="cameraBtn" type="button">Turn camera off</button>
-      <button class="live-btn" id="micBtn" type="button">Mute microphone</button>
+    <div class="lobby-rooms-grid" id="roomsListContainer"></div>
+  </main>
+
+  <!-- ================= TIKTOK LIVE BROADCAST VIEW ================= -->
+  <section class="live-broadcast" id="broadcastSection" hidden>
+    
+    <!-- TOP STATUS BAR -->
+    <header class="live-top-bar">
+      <div class="host-pill-group">
+        <div class="host-capsule">
+          <div class="host-avatar-wrap">
+            <img class="host-avatar" id="hostAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23666'><rect width='32' height='32'/><text x='50%' y='65%' fill='%23fff' font-size='16' text-anchor='middle'>B</text></svg>" alt="Host">
+            <div class="host-mic-badge" id="hostMicBadge">🎤</div>
+          </div>
+          <div class="host-info">
+            <span class="host-name" id="hostNameLabel">BENEDICT Host</span>
+            <span class="host-diamonds"><span style="font-size: 9px;">💎</span> <span id="diamondCountLabel">1.0K</span></span>
+          </div>
+          <button class="host-join-btn" id="topActionBtn" type="button">+ Join</button>
+        </div>
+        <div class="league-badge">
+          <span>💎</span> League D3 top 20%
+        </div>
+      </div>
+
+      <div class="top-right-controls">
+        <div class="top-right-row">
+          <div class="viewer-avatars" id="viewerAvatarsRow">
+            <div class="viewer-mini-avatar rank-1">8</div>
+            <div class="viewer-mini-avatar rank-2">6</div>
+          </div>
+          <div class="viewer-count-pill" id="viewerCountPill">1</div>
+          <button class="icon-btn-round" id="layoutPickerBtn" title="Switch Stage Layout" type="button">⊞</button>
+          <button class="icon-btn-round" id="exitLiveBtn" title="Exit Live" type="button">✕</button>
+        </div>
+        <div class="mission-badge">
+          <span>📦</span> 0/10
+        </div>
+      </div>
+    </header>
+
+    <!-- MULTI-GUEST STAGE -->
+    <div class="stage-wrapper mode-guests" id="stageWrapper">
+      <div class="pk-bar-container" id="pkBar">
+        <div class="pk-bar-left">HOST 50%</div>
+        <div class="pk-bar-right">GUEST 50%</div>
+      </div>
+      <!-- 9 Dynamic Tiles Grid -->
+      <div class="stage-grid layout-grid-9" id="stageGrid">
+        <!-- Generated dynamically by live.js -->
+      </div>
     </div>
-    <div class="live-actions">
-      <button class="live-btn" id="likeBtn" type="button">♥ Send like</button>
-      <button class="live-btn" id="leaveBtn" type="button">Leave room</button>
-      <button class="live-btn primary" id="endBtn" type="button" hidden>End Live</button>
+
+    <!-- COMMENTS STREAM (BELOW STAGE IN MULTI-GUEST MODE) -->
+    <div class="comments-container" id="commentsContainer">
+      <div class="comments-scroll" id="commentsScroll">
+        <!-- Comments injected here -->
+      </div>
     </div>
-    <section class="live-chat" id="chatPanel">
-      <h2>Live comments</h2>
-      <div class="live-chat-log" id="chatLog" aria-live="polite"></div>
-      <form class="live-chat-form" id="chatForm">
-        <input id="chatInput" maxlength="300" placeholder="Write a comment…" autocomplete="off" aria-label="Write a comment">
-        <button class="live-btn primary" type="submit">Send</button>
+
+    <!-- FLOATING GIFT ANIMATIONS -->
+    <div class="gift-fly-container" id="giftFlyContainer"></div>
+
+    <!-- BOTTOM FLOATING ACTION DOCK -->
+    <footer class="live-dock">
+      <form class="dock-input-capsule" id="chatSubmitForm">
+        <input class="dock-input" id="chatInput" placeholder="Type..." maxlength="300" autocomplete="off">
+        <button type="submit" style="background:none;border:none;color:#ffd700;font-size:14px;cursor:pointer;">➤</button>
       </form>
-    </section>
+      <button class="dock-btn" id="dockMicBtn" title="Mute/Unmute Mic" type="button">🎤</button>
+      <button class="dock-btn" id="dockGuestBtn" title="Multi-Guest Layouts" type="button">👥</button>
+      <button class="dock-btn gold" id="dockRoseBtn" title="Send Rose" type="button">🌹</button>
+      <button class="dock-btn gold" id="dockGiftBtn" title="Gift Box" type="button">🎁</button>
+      <button class="dock-btn" id="dockShareBtn" title="Share Live" type="button">↗</button>
+    </footer>
+
+    <!-- ================= BOTTOM SHEETS ================= -->
+    
+    <!-- 1. Multi-Guest Layout & Seats Sheet -->
+    <div class="live-sheet-backdrop" id="layoutSheetBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">Multi-Guest Layout (9 Options)</div>
+          <button class="sheet-close" id="closeLayoutSheet" type="button">✕</button>
+        </div>
+
+        <div class="layout-selector-grid" id="layoutOptionsList">
+          <div class="layout-card selected" data-layout="grid-9">
+            <div class="layout-icon-box icon-grid-9">
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+            </div>
+            <span>Grid 9 (3×3)</span>
+          </div>
+
+          <div class="layout-card" data-layout="grid-6">
+            <div class="layout-icon-box icon-grid-6">
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+            </div>
+            <span>Grid 6 (3×2)</span>
+          </div>
+
+          <div class="layout-card" data-layout="grid-4">
+            <div class="layout-icon-box icon-grid-4">
+              <div></div><div></div>
+              <div></div><div></div>
+            </div>
+            <span>Grid 4 (2×2)</span>
+          </div>
+
+          <div class="layout-card" data-layout="grid-3">
+            <div class="layout-icon-box icon-grid-3" style="grid-template-columns:1fr 1fr; grid-template-rows: 1fr 1fr;">
+              <div style="grid-column: span 2;"></div>
+              <div></div><div></div>
+            </div>
+            <span>Grid 3</span>
+          </div>
+
+          <div class="layout-card" data-layout="panel">
+            <div class="layout-icon-box icon-panel">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <span>Panel (1+3)</span>
+          </div>
+
+          <div class="layout-card" data-layout="spotlight">
+            <div class="layout-icon-box icon-spotlight">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <span>Spotlight</span>
+          </div>
+
+          <div class="layout-card" data-layout="battle">
+            <div class="layout-icon-box icon-battle">
+              <div></div><div></div>
+            </div>
+            <span>1v1 Battle</span>
+          </div>
+
+          <div class="layout-card" data-layout="top-bottom">
+            <div class="layout-icon-box" style="grid-template-rows: 1fr 1fr; grid-template-columns: 1fr;">
+              <div></div><div></div>
+            </div>
+            <span>Top-Bottom</span>
+          </div>
+
+          <div class="layout-card" data-layout="solo">
+            <div class="layout-icon-box icon-solo">
+              <div></div>
+            </div>
+            <span>Solo (100%)</span>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid #28292f; padding-top: 14px;">
+          <h4 style="font-size: 13px; margin-bottom: 8px; color: #bbb;">Seat & Guest Requests</h4>
+          <p style="font-size: 11px; color: #777; margin-bottom: 12px;">Guests can request to join by tapping "+ Join" or empty slots. The host can invite or disconnect guests at any time.</p>
+          <div id="guestManagementList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Gifts & Wallet Sheet -->
+    <div class="live-sheet-backdrop" id="giftSheetBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">Send Gift</div>
+          <button class="sheet-close" id="closeGiftSheet" type="button">✕</button>
+        </div>
+
+        <div class="gift-wallet-row">
+          <div class="gift-coins">
+            <span>🪙</span> <span id="userCoinBalance">1,500</span> Coins
+          </div>
+          <button class="recharge-btn" id="rechargeCoinsBtn" type="button">+ Recharge</button>
+        </div>
+
+        <div class="gift-grid">
+          <div class="gift-card" data-cost="1" data-name="Rose" data-emoji="🌹">
+            <div class="gift-emoji">🌹</div>
+            <div class="gift-name">Rose</div>
+            <div class="gift-cost">1 Coin</div>
+          </div>
+          <div class="gift-card" data-cost="10" data-name="TikTok Cube" data-emoji="🧊">
+            <div class="gift-emoji">🧊</div>
+            <div class="gift-name">Cube</div>
+            <div class="gift-cost">10 Coins</div>
+          </div>
+          <div class="gift-card" data-cost="20" data-name="Heart" data-emoji="💖">
+            <div class="gift-emoji">💖</div>
+            <div class="gift-name">Heart</div>
+            <div class="gift-cost">20 Coins</div>
+          </div>
+          <div class="gift-card" data-cost="50" data-name="Diamond" data-emoji="💎">
+            <div class="gift-emoji">💎</div>
+            <div class="gift-name">Diamond</div>
+            <div class="gift-cost">50 Coins</div>
+          </div>
+          <div class="gift-card" data-cost="100" data-name="Firework" data-emoji="🎆">
+            <div class="gift-emoji">🎆</div>
+            <div class="gift-name">Firework</div>
+            <div class="gift-cost">100 Coins</div>
+          </div>
+          <div class="gift-card" data-cost="500" data-name="Gold Crown" data-emoji="👑">
+            <div class="gift-emoji">👑</div>
+            <div class="gift-name">Crown</div>
+            <div class="gift-cost">500 Coins</div>
+          </div>
+          <div class="gift-card" data-cost="1000" data-name="Lion" data-emoji="🦁">
+            <div class="gift-emoji">🦁</div>
+            <div class="gift-name">Lion</div>
+            <div class="gift-cost">1K Coins</div>
+          </div>
+          <div class="gift-card" data-cost="5000" data-name="BENEDICT Yacht" data-emoji="🛥️">
+            <div class="gift-emoji">🛥️</div>
+            <div class="gift-name">Yacht</div>
+            <div class="gift-cost">5K Coins</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </section>
 
-  <section id="roomsSection">
-    <div class="live-section-title"><h2>Live now</h2><span id="roomTotal">0 rooms</span></div>
-    <div class="live-room-list" id="roomList"></div>
-  </section>
-  <p class="live-notice">BENEDICT Live rooms are currently held in server memory. They disappear if the server restarts. Avoid sharing private or sensitive information in live comments.</p>
-</main>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script src="/livekit-client.js"></script>
 <script src="/live.js"></script>
+</body>
+</html>
