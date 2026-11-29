@@ -131,13 +131,14 @@ function renderCoinPackages() {
   coinPackages.forEach(pkg => {
     const card = document.createElement("div");
     card.className = "package-card" + (pkg.popular ? " popular" : "");
+    card.style.opacity = "0.7";
     card.innerHTML = `
       <div class="package-coins">🪙 ${pkg.coins.toLocaleString()}</div>
       <div style="font-size:11px; color:#aaa;">${escapeText(pkg.label)}</div>
-      <div class="package-price">$${pkg.priceUsd.toFixed(2)}</div>
+      <div class="package-price" style="background:#333; color:#aaa;">$${pkg.priceUsd.toFixed(2)} (Unavailable)</div>
     `;
     card.addEventListener("click", () => {
-      purchaseCoinPackage(pkg.id);
+      alert("Coin recharge is currently disabled pending payment provider gateway integration. Free or unverified coin credits are strictly disabled.");
     });
     grid.appendChild(card);
   });
@@ -179,6 +180,8 @@ async function sendRealGift(giftId, cost) {
   const token = localStorage.getItem("token") || "";
   if (!token || !currentRoom) return;
 
+  const idempotencyKey = "tx_" + Date.now() + "_" + Math.random().toString(36).substring(2, 9);
+
   try {
     const res = await fetch("/api/wallet/send-gift", {
       method: "POST",
@@ -189,7 +192,8 @@ async function sendRealGift(giftId, cost) {
       body: JSON.stringify({
         roomId: currentRoom.id,
         giftId,
-        recipientId: currentRoom.hostId
+        recipientId: currentRoom.hostId,
+        idempotencyKey
       })
     });
 
