@@ -11,8 +11,8 @@
   --gold: #d4af37;
   --gold-glow: rgba(212, 175, 55, 0.4);
   --bg: #000000;
-  --tile-bg: #23252b;
-  --tile-empty: #1a1b1f;
+  --tile-bg: #22242a;
+  --tile-empty: #17181c;
   --speaker-cyan: #00f2fe;
   --text-main: #ffffff;
   --text-muted: #8e8e93;
@@ -42,11 +42,12 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* LOBBY / PRE-JOIN VIEW */
 .live-lobby {
-  padding: 24px 18px 40px;
+  padding: 24px 18px calc(40px + env(safe-area-inset-bottom, 0px));
   height: 100%;
   overflow-y: auto;
   display: flex;
@@ -82,6 +83,7 @@ body {
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
+  transition: all 0.15s ease;
 }
 .lobby-btn.primary {
   background: var(--gold);
@@ -163,11 +165,11 @@ body {
 /* TOP STATUS BAR */
 .live-top-bar {
   position: absolute;
-  top: 0;
+  top: env(safe-area-inset-top, 0px);
   left: 0;
   right: 0;
   height: 64px;
-  padding: 10px 12px 6px;
+  padding: 8px 12px 6px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -353,7 +355,7 @@ body {
 .stage-wrapper {
   position: relative;
   width: 100%;
-  transition: all 0.25s ease;
+  transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
   z-index: 10;
 }
 
@@ -380,10 +382,10 @@ body {
 
 /* MULTI-GUEST MODE: Compact upper stage */
 .stage-wrapper.mode-guests {
-  margin-top: 64px;
-  height: 52vh;
-  max-height: 480px;
-  min-height: 310px;
+  margin-top: calc(64px + env(safe-area-inset-top, 0px));
+  height: 50vh;
+  max-height: 460px;
+  min-height: 300px;
   padding: 4px 6px;
   flex-shrink: 0;
 }
@@ -787,11 +789,11 @@ body {
   left: 0;
   right: 0;
   height: 64px;
-  padding: 8px 12px 14px;
+  padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0) 100%);
   z-index: 30;
   gap: 8px;
 }
@@ -865,11 +867,11 @@ body {
 }
 .live-sheet {
   width: 100%;
-  max-height: 75vh;
+  max-height: 80vh;
   background: #17181c;
   border-radius: 20px 20px 0 0;
   border-top: 1px solid #2e2f36;
-  padding: 16px 18px 30px;
+  padding: 16px 18px calc(30px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   animation: sheetSlideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
@@ -983,8 +985,8 @@ body {
   color: #111;
   border: none;
   border-radius: 14px;
-  padding: 5px 12px;
-  font-size: 11px;
+  padding: 6px 14px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1020,6 +1022,45 @@ body {
   font-size: 10px;
   font-weight: 700;
   color: #ffd700;
+}
+
+/* Coin Packages Modal */
+.coin-packages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.package-card {
+  background: #22242a;
+  border: 1px solid #333640;
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  position: relative;
+}
+.package-card.popular {
+  border-color: var(--gold);
+}
+.package-card:hover {
+  background: #2b2e36;
+}
+.package-coins {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffd700;
+}
+.package-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #111;
+  border-radius: 8px;
+  padding: 4px 10px;
 }
 </style>
 </head>
@@ -1064,7 +1105,7 @@ body {
           </div>
           <div class="host-info">
             <span class="host-name" id="hostNameLabel">BENEDICT Host</span>
-            <span class="host-diamonds"><span style="font-size: 9px;">💎</span> <span id="diamondCountLabel">1.0K</span></span>
+            <span class="host-diamonds"><span style="font-size: 9px;">💎</span> <span id="diamondCountLabel">0</span></span>
           </div>
           <button class="host-join-btn" id="topActionBtn" type="button">+ Join</button>
         </div>
@@ -1076,8 +1117,7 @@ body {
       <div class="top-right-controls">
         <div class="top-right-row">
           <div class="viewer-avatars" id="viewerAvatarsRow">
-            <div class="viewer-mini-avatar rank-1">8</div>
-            <div class="viewer-mini-avatar rank-2">6</div>
+            <div class="viewer-mini-avatar rank-1">1</div>
           </div>
           <div class="viewer-count-pill" id="viewerCountPill">1</div>
           <button class="icon-btn-round" id="layoutPickerBtn" title="Switch Stage Layout" type="button">⊞</button>
@@ -1090,14 +1130,14 @@ body {
     </header>
 
     <!-- MULTI-GUEST STAGE -->
-    <div class="stage-wrapper mode-guests" id="stageWrapper">
+    <div class="stage-wrapper mode-solo" id="stageWrapper">
       <div class="pk-bar-container" id="pkBar">
         <div class="pk-bar-left">HOST 50%</div>
         <div class="pk-bar-right">GUEST 50%</div>
       </div>
-      <!-- 9 Dynamic Tiles Grid -->
-      <div class="stage-grid layout-grid-9" id="stageGrid">
-        <!-- Generated dynamically by live.js -->
+      <!-- Dynamic Tiles Grid -->
+      <div class="stage-grid layout-solo" id="stageGrid">
+        <!-- Rendered by live.js -->
       </div>
     </div>
 
@@ -1119,7 +1159,7 @@ body {
       </form>
       <button class="dock-btn" id="dockMicBtn" title="Mute/Unmute Mic" type="button">🎤</button>
       <button class="dock-btn" id="dockGuestBtn" title="Multi-Guest Layouts" type="button">👥</button>
-      <button class="dock-btn gold" id="dockRoseBtn" title="Send Rose" type="button">🌹</button>
+      <button class="dock-btn gold" id="dockRoseBtn" title="Send Rose (1 Coin)" type="button">🌹</button>
       <button class="dock-btn gold" id="dockGiftBtn" title="Gift Box" type="button">🎁</button>
       <button class="dock-btn" id="dockShareBtn" title="Share Live" type="button">↗</button>
     </footer>
@@ -1206,9 +1246,10 @@ body {
         </div>
 
         <div style="border-top: 1px solid #28292f; padding-top: 14px;">
-          <h4 style="font-size: 13px; margin-bottom: 8px; color: #bbb;">Seat & Guest Requests</h4>
-          <p style="font-size: 11px; color: #777; margin-bottom: 12px;">Guests can request to join by tapping "+ Join" or empty slots. The host can invite or disconnect guests at any time.</p>
+          <h4 style="font-size: 13px; margin-bottom: 8px; color: #bbb;">Active Guest Seats & Requests</h4>
+          <p style="font-size: 11px; color: #777; margin-bottom: 12px;">Real-time seats connected through LiveKit. The host can manage guest audio or disconnect participants.</p>
           <div id="guestManagementList" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <div id="guestRequestsList" style="display:flex; flex-direction:column; gap:8px; margin-top: 12px;"></div>
         </div>
       </div>
     </div>
@@ -1224,53 +1265,27 @@ body {
 
         <div class="gift-wallet-row">
           <div class="gift-coins">
-            <span>🪙</span> <span id="userCoinBalance">1,500</span> Coins
+            <span>🪙</span> <span id="userCoinBalance">0</span> Coins
           </div>
           <button class="recharge-btn" id="rechargeCoinsBtn" type="button">+ Recharge</button>
         </div>
 
-        <div class="gift-grid">
-          <div class="gift-card" data-cost="1" data-name="Rose" data-emoji="🌹">
-            <div class="gift-emoji">🌹</div>
-            <div class="gift-name">Rose</div>
-            <div class="gift-cost">1 Coin</div>
-          </div>
-          <div class="gift-card" data-cost="10" data-name="TikTok Cube" data-emoji="🧊">
-            <div class="gift-emoji">🧊</div>
-            <div class="gift-name">Cube</div>
-            <div class="gift-cost">10 Coins</div>
-          </div>
-          <div class="gift-card" data-cost="20" data-name="Heart" data-emoji="💖">
-            <div class="gift-emoji">💖</div>
-            <div class="gift-name">Heart</div>
-            <div class="gift-cost">20 Coins</div>
-          </div>
-          <div class="gift-card" data-cost="50" data-name="Diamond" data-emoji="💎">
-            <div class="gift-emoji">💎</div>
-            <div class="gift-name">Diamond</div>
-            <div class="gift-cost">50 Coins</div>
-          </div>
-          <div class="gift-card" data-cost="100" data-name="Firework" data-emoji="🎆">
-            <div class="gift-emoji">🎆</div>
-            <div class="gift-name">Firework</div>
-            <div class="gift-cost">100 Coins</div>
-          </div>
-          <div class="gift-card" data-cost="500" data-name="Gold Crown" data-emoji="👑">
-            <div class="gift-emoji">👑</div>
-            <div class="gift-name">Crown</div>
-            <div class="gift-cost">500 Coins</div>
-          </div>
-          <div class="gift-card" data-cost="1000" data-name="Lion" data-emoji="🦁">
-            <div class="gift-emoji">🦁</div>
-            <div class="gift-name">Lion</div>
-            <div class="gift-cost">1K Coins</div>
-          </div>
-          <div class="gift-card" data-cost="5000" data-name="BENEDICT Yacht" data-emoji="🛥️">
-            <div class="gift-emoji">🛥️</div>
-            <div class="gift-name">Yacht</div>
-            <div class="gift-cost">5K Coins</div>
-          </div>
+        <div class="gift-grid" id="giftItemsContainer">
+          <!-- Populated from server catalog -->
         </div>
+      </div>
+    </div>
+
+    <!-- 3. Real Coin Recharge Modal -->
+    <div class="live-sheet-backdrop" id="rechargeModalBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">Recharge Coins (Verified)</div>
+          <button class="sheet-close" id="closeRechargeModal" type="button">✕</button>
+        </div>
+        <p style="font-size: 12px; color: #888; margin-bottom: 14px;">Select an official BENEDICT coin package to fund your wallet.</p>
+        <div class="coin-packages-grid" id="coinPackagesGrid"></div>
       </div>
     </div>
 
