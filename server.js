@@ -19,6 +19,7 @@ const User = require("./models/User");
 
 // BENEDICT Live: temporary room coordination.
 const liveRooms = new Map();
+app.set("liveRooms", liveRooms);
 
 function publicLiveRooms() {
   return [...liveRooms.values()].map(r => ({
