@@ -54,8 +54,15 @@ const walletTransactionSchema = new mongoose.Schema({
   },
   idempotencyKey: {
     type: String,
-    sparse: true
+    default: null
   },
+  lotDeductions: [
+    {
+      lotId: { type: String },
+      coinsDeducted: { type: Number },
+      remainingAfter: { type: Number }
+    }
+  ],
   metadata: {
     type: Object,
     default: {}
@@ -65,6 +72,16 @@ const walletTransactionSchema = new mongoose.Schema({
     default: Date.now
   }
 });
+
+// Database-enforced unique constraint for sender + idempotencyKey
+// Only documents with a string idempotencyKey are indexed
+walletTransactionSchema.index(
+  { senderId: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: "string" } }
+  }
+);
 
 walletTransactionSchema.index({ senderId: 1, createdAt: -1 });
 walletTransactionSchema.index({ recipientId: 1, createdAt: -1 });
