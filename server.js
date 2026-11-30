@@ -19,7 +19,6 @@ const User = require("./models/User");
 
 // BENEDICT Live: temporary room coordination.
 const liveRooms = new Map();
-app.set("liveRooms", liveRooms);
 
 function publicLiveRooms() {
   return [...liveRooms.values()].map(r => ({
@@ -143,6 +142,7 @@ function getOnlineUserIds() {
 
 app.set("io", io);
 app.set("onlineUsers", onlineUsers);
+app.set("liveRooms", liveRooms);
 
 // Phase 8: baseline security headers and CORS.
 app.use(helmet({
