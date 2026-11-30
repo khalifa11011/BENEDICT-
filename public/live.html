@@ -168,8 +168,8 @@ body {
   top: env(safe-area-inset-top, 0px);
   left: 0;
   right: 0;
-  height: 64px;
-  padding: 8px 12px 6px;
+  min-height: 72px;
+  padding: 8px 12px 4px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -378,93 +378,127 @@ body {
 .stage-wrapper.mode-solo .tile-slot {
   border-radius: 0;
   background: #0a0a0c;
+  width: 100%;
+  height: 100%;
 }
 
-/* MULTI-GUEST MODE: Compact upper stage */
+/* MULTI-GUEST MODE: Compact upper stage below top bar */
 .stage-wrapper.mode-guests {
-  margin-top: calc(64px + env(safe-area-inset-top, 0px));
-  height: 50vh;
-  max-height: 460px;
-  min-height: 300px;
+  margin-top: calc(76px + env(safe-area-inset-top, 0px));
+  width: 100%;
+  height: auto;
+  max-height: 52vh;
   padding: 4px 6px;
   flex-shrink: 0;
 }
 .stage-wrapper.mode-guests .stage-grid {
-  height: 100%;
   width: 100%;
+  height: auto;
 }
 
 /* 9 LAYOUT DEFINITIONS */
 .stage-grid {
   display: grid;
   width: 100%;
-  height: 100%;
+  height: auto;
   box-sizing: border-box;
 }
 
 /* 1. Grid 9 (3x3) - EXACT MATCH FOR TIKTOK SCREENSHOT */
 .stage-grid.layout-grid-9 {
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
-  gap: 6px;
+  gap: 5px;
+}
+.stage-grid.layout-grid-9 .tile-slot {
+  aspect-ratio: 1 / 0.96;
+  border-radius: 10px;
 }
 
 /* 2. Grid 6 (3x2) */
 .stage-grid.layout-grid-6 {
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  gap: 6px;
+  gap: 5px;
+}
+.stage-grid.layout-grid-6 .tile-slot {
+  aspect-ratio: 1 / 0.96;
+  border-radius: 10px;
 }
 
 /* 3. Grid 4 (2x2) */
 .stage-grid.layout-grid-4 {
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: repeat(2, 1fr);
   gap: 6px;
+}
+.stage-grid.layout-grid-4 .tile-slot {
+  aspect-ratio: 1 / 0.92;
+  border-radius: 12px;
 }
 
 /* 4. Grid 3 (1 Top Host + 2 Bottom Guests) */
 .stage-grid.layout-grid-3 {
   grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: 1.4fr 1fr;
   gap: 6px;
 }
 .stage-grid.layout-grid-3 .tile-slot[data-slot="0"] {
   grid-column: span 2;
+  aspect-ratio: 2 / 1.15;
+  border-radius: 12px;
+}
+.stage-grid.layout-grid-3 .tile-slot:not([data-slot="0"]) {
+  aspect-ratio: 1 / 0.92;
+  border-radius: 12px;
 }
 
 /* 5. Panel (1 Host Left 67% + Vertical Stack Right 33%) */
 .stage-grid.layout-panel {
   grid-template-columns: 2fr 1fr;
   grid-template-rows: repeat(3, 1fr);
-  gap: 6px;
+  gap: 5px;
+  max-height: 48vh;
 }
 .stage-grid.layout-panel .tile-slot[data-slot="0"] {
   grid-row: span 3;
+  border-radius: 12px;
+  height: 100%;
+}
+.stage-grid.layout-panel .tile-slot:not([data-slot="0"]) {
+  aspect-ratio: 1 / 0.96;
+  border-radius: 8px;
 }
 
 /* 6. Spotlight (1 Hero Top + Bottom Horizontal Strip) */
 .stage-grid.layout-spotlight {
   grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: 2.2fr 1fr;
-  gap: 6px;
+  gap: 5px;
 }
 .stage-grid.layout-spotlight .tile-slot[data-slot="0"] {
   grid-column: span 4;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+}
+.stage-grid.layout-spotlight .tile-slot:not([data-slot="0"]) {
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
 }
 
 /* 7. Side-by-Side (1v1 Battle / PK) */
 .stage-grid.layout-battle {
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr;
   gap: 4px;
+}
+.stage-grid.layout-battle .tile-slot {
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
 }
 
 /* 8. Top-Bottom (2-Seat Vertical Split) */
 .stage-grid.layout-top-bottom {
   grid-template-columns: 1fr;
-  grid-template-rows: 1fr 1fr;
   gap: 6px;
+}
+.stage-grid.layout-top-bottom .tile-slot {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
 }
 
 /* 9. Solo (Single Host) */
@@ -472,6 +506,12 @@ body {
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
   gap: 0;
+  height: 100%;
+}
+.stage-grid.layout-solo .tile-slot {
+  border-radius: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* TILE SLOT COMPONENT */
@@ -662,12 +702,13 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 0 12px 68px;
+  padding: 8px 12px calc(72px + env(safe-area-inset-bottom, 0px));
   z-index: 20;
   pointer-events: none;
+  overflow: hidden;
 }
 .comments-scroll {
-  max-height: 220px;
+  max-height: 100%;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -687,9 +728,9 @@ body {
   bottom: 0;
   left: 0;
   right: 0;
-  max-width: 320px;
-  height: 260px;
-  padding-bottom: 70px;
+  max-width: 340px;
+  height: 320px;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Individual Comment Line */

@@ -263,8 +263,8 @@ function determineEffectiveMode() {
   const stageWrapper = $("stageWrapper");
   if (!stageWrapper) return;
 
-  // Solo mode if current layout is 'solo' OR if there are zero connected guests
-  const isSolo = currentLayout === "solo" || connectedGuests.length === 0;
+  // Solo mode only if layout is explicitly 'solo'
+  const isSolo = currentLayout === "solo";
 
   if (isSolo) {
     stageWrapper.classList.remove("mode-guests");
