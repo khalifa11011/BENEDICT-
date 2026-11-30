@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const requireAuth = require("../middleware/auth");
 const User = require("../models/User");
 const WalletTransaction = require("../models/WalletTransaction");
+const CoinLot = require("../models/CoinLot");
 
 // Standard BENEDICT Coin Packages
 const COIN_PACKAGES = [
@@ -71,8 +72,18 @@ router.post("/recharge", requireAuth, async (req, res) => {
 
 // POST /api/wallet/send-gift - Atomic gift sending with strict 50/50 creator split
 router.post("/send-gift", requireAuth, async (req, res) => {
+  let session = null;
+  let inTransaction = false;
+
   try {
-    const { roomId, giftId, recipientId, idempotencyKey } = req.body;
+    const { roomId, giftId, recipientId } = req.body;
+    let idempotencyKey = req.body.idempotencyKey;
+    if (typeof idempotencyKey === "string") {
+      idempotencyKey = idempotencyKey.trim();
+      if (!idempotencyKey) idempotencyKey = null;
+    } else {
+      idempotencyKey = null;
+    }
 
     if (!roomId || !giftId || !recipientId) {
       return res.status(400).json({
@@ -114,7 +125,7 @@ router.post("/send-gift", requireAuth, async (req, res) => {
       }
     }
 
-    // Check for duplicate transaction if idempotencyKey provided
+    // Fast pre-check for duplicate transaction if idempotencyKey provided
     if (idempotencyKey) {
       const existing = await WalletTransaction.findOne({
         senderId: req.userId,
@@ -123,107 +134,259 @@ router.post("/send-gift", requireAuth, async (req, res) => {
       if (existing) {
         return res.status(409).json({
           ok: false,
-          message: "Duplicate transaction detected."
+          code: "DUPLICATE_TRANSACTION",
+          message: "Duplicate transaction detected. This gift was already sent."
         });
       }
-    }
-
-    // ATOMIC DATABASE DEDUCTION TO PREVENT DOUBLE-SENDS AND RACE CONDITIONS:
-    // Only deduct if user has coins >= gift.cost at the exact moment of execution
-    const sender = await User.findOneAndUpdate(
-      { _id: req.userId, coins: { $gte: gift.cost } },
-      { $inc: { coins: -gift.cost } },
-      { new: true }
-    );
-
-    if (!sender) {
-      return res.status(400).json({
-        ok: false,
-        message: "Insufficient coins in wallet. Please recharge when payments are available."
-      });
     }
 
     // RESTORE BENEDICT 50/50 CREATOR EARNINGS SPLIT
-    // Creator earns exactly 50% in diamonds; remaining 50% is platform share
     const creatorDiamonds = Math.floor(gift.cost * 0.50);
     const platformShare = gift.cost - creatorDiamonds;
 
-    let recipient;
+    // Attempt MongoDB session for multi-document ACID transaction
     try {
-      recipient = await User.findByIdAndUpdate(
-        recipientId,
-        { $inc: { diamonds: creatorDiamonds } },
-        { new: true }
-      );
+      session = await mongoose.startSession();
+      session.startTransaction();
+      inTransaction = true;
+    } catch (sessionErr) {
+      if (session) {
+        try { await session.endSession(); } catch (_) {}
+        session = null;
+      }
+      inTransaction = false;
+    }
 
-      if (!recipient) {
-        // Rollback deduction if recipient not found
-        await User.findByIdAndUpdate(req.userId, { $inc: { coins: gift.cost } });
-        return res.status(404).json({
-          ok: false,
-          message: "Recipient host user not found. Coins refunded."
+    if (inTransaction && session) {
+      // ----------------------------------------------------
+      // PATH A: FULL ACID MONGODB TRANSACTION (Replica Set / Production)
+      // ----------------------------------------------------
+      try {
+        // 1. Atomic deduction from sender balance
+        const sender = await User.findOneAndUpdate(
+          { _id: req.userId, coins: { $gte: gift.cost } },
+          { $inc: { coins: -gift.cost } },
+          { new: true, session }
+        );
+
+        if (!sender) {
+          await session.abortTransaction();
+          session.endSession();
+          return res.status(400).json({
+            ok: false,
+            message: "Insufficient coins in wallet. Please recharge when payments are available."
+          });
+        }
+
+        // 2. FIFO Coin-lot deduction
+        const lotResult = await CoinLot.deductFromLots(req.userId, gift.cost, { session });
+
+        // 3. Credit recipient host with diamonds
+        const recipient = await User.findByIdAndUpdate(
+          recipientId,
+          { $inc: { diamonds: creatorDiamonds } },
+          { new: true, session }
+        );
+
+        if (!recipient) {
+          await session.abortTransaction();
+          session.endSession();
+          return res.status(404).json({
+            ok: false,
+            message: "Recipient host user not found."
+          });
+        }
+
+        // 4. Create verified ledger record
+        const [tx] = await WalletTransaction.create([
+          {
+            type: "gift_sent",
+            status: "completed",
+            senderId: req.userId,
+            recipientId: recipientId,
+            roomId,
+            giftId: gift.id,
+            giftName: gift.name,
+            coinAmount: gift.cost,
+            diamondAmount: creatorDiamonds,
+            splitRatio: { creator: 0.50, platform: 0.50 },
+            idempotencyKey: idempotencyKey || null,
+            lotDeductions: lotResult.lotDeductions || [],
+            metadata: {
+              senderUsername: sender.username,
+              giftEmoji: gift.emoji,
+              platformShare
+            }
+          }
+        ], { session });
+
+        await session.commitTransaction();
+        session.endSession();
+        session = null;
+
+        // Emit Socket.IO live gift event
+        const io = req.app.get("io");
+        if (io) {
+          io.to("live:" + roomId).emit("liveGiftSent", {
+            roomId,
+            senderId: req.userId,
+            senderName: sender.username || ("User " + String(req.userId).slice(-4)),
+            recipientId,
+            giftId: gift.id,
+            giftName: gift.name,
+            giftEmoji: gift.emoji,
+            giftCost: gift.cost,
+            hostDiamonds: recipient.diamonds || 0,
+            transactionId: tx._id
+          });
+        }
+
+        return res.json({
+          ok: true,
+          message: `Successfully sent ${gift.name}!`,
+          remainingCoins: sender.coins,
+          hostDiamonds: recipient.diamonds,
+          creatorSplit: "50/50",
+          giftName: gift.name,
+          giftEmoji: gift.emoji
         });
+
+      } catch (txErr) {
+        if (session) {
+          try { await session.abortTransaction(); } catch (_) {}
+          try { session.endSession(); } catch (_) {}
+          session = null;
+        }
+
+        if (txErr.code === 11000 || (txErr.writeErrors && txErr.writeErrors.some(e => e.code === 11000))) {
+          return res.status(409).json({
+            ok: false,
+            code: "DUPLICATE_TRANSACTION",
+            message: "Duplicate transaction detected. This gift was already processed."
+          });
+        }
+        throw txErr;
       }
-    } catch (recipientErr) {
-      // Rollback deduction on error
-      await User.findByIdAndUpdate(req.userId, { $inc: { coins: gift.cost } });
-      throw recipientErr;
+    } else {
+      // ----------------------------------------------------
+      // PATH B: ATOMIC DEDUCTION WITH SAFE COMPENSATORY ROLLBACK (Standalone Mongo Fallback)
+      // ----------------------------------------------------
+      let senderDeducted = false;
+      let recipientCredited = false;
+
+      try {
+        const sender = await User.findOneAndUpdate(
+          { _id: req.userId, coins: { $gte: gift.cost } },
+          { $inc: { coins: -gift.cost } },
+          { new: true }
+        );
+
+        if (!sender) {
+          return res.status(400).json({
+            ok: false,
+            message: "Insufficient coins in wallet. Please recharge when payments are available."
+          });
+        }
+        senderDeducted = true;
+
+        const lotResult = await CoinLot.deductFromLots(req.userId, gift.cost);
+
+        const recipient = await User.findByIdAndUpdate(
+          recipientId,
+          { $inc: { diamonds: creatorDiamonds } },
+          { new: true }
+        );
+
+        if (!recipient) {
+          await User.findByIdAndUpdate(req.userId, { $inc: { coins: gift.cost } });
+          return res.status(404).json({
+            ok: false,
+            message: "Recipient host user not found. Coins refunded."
+          });
+        }
+        recipientCredited = true;
+
+        let tx;
+        try {
+          tx = await WalletTransaction.create({
+            type: "gift_sent",
+            status: "completed",
+            senderId: req.userId,
+            recipientId: recipientId,
+            roomId,
+            giftId: gift.id,
+            giftName: gift.name,
+            coinAmount: gift.cost,
+            diamondAmount: creatorDiamonds,
+            splitRatio: { creator: 0.50, platform: 0.50 },
+            idempotencyKey: idempotencyKey || null,
+            lotDeductions: lotResult.lotDeductions || [],
+            metadata: {
+              senderUsername: sender.username,
+              giftEmoji: gift.emoji,
+              platformShare
+            }
+          });
+        } catch (ledgerErr) {
+          if (recipientCredited) {
+            await User.findByIdAndUpdate(recipientId, { $inc: { diamonds: -creatorDiamonds } });
+          }
+          if (senderDeducted) {
+            await User.findByIdAndUpdate(req.userId, { $inc: { coins: gift.cost } });
+          }
+
+          if (ledgerErr.code === 11000) {
+            return res.status(409).json({
+              ok: false,
+              code: "DUPLICATE_TRANSACTION",
+              message: "Duplicate transaction detected. This gift was already processed."
+            });
+          }
+          throw ledgerErr;
+        }
+
+        const io = req.app.get("io");
+        if (io) {
+          io.to("live:" + roomId).emit("liveGiftSent", {
+            roomId,
+            senderId: req.userId,
+            senderName: sender.username || ("User " + String(req.userId).slice(-4)),
+            recipientId,
+            giftId: gift.id,
+            giftName: gift.name,
+            giftEmoji: gift.emoji,
+            giftCost: gift.cost,
+            hostDiamonds: recipient.diamonds || 0,
+            transactionId: tx._id
+          });
+        }
+
+        return res.json({
+          ok: true,
+          message: `Successfully sent ${gift.name}!`,
+          remainingCoins: sender.coins,
+          hostDiamonds: recipient.diamonds,
+          creatorSplit: "50/50",
+          giftName: gift.name,
+          giftEmoji: gift.emoji
+        });
+
+      } catch (fallbackErr) {
+        if (recipientCredited) {
+          try { await User.findByIdAndUpdate(recipientId, { $inc: { diamonds: -creatorDiamonds } }); } catch (_) {}
+        }
+        if (senderDeducted) {
+          try { await User.findByIdAndUpdate(req.userId, { $inc: { coins: gift.cost } }); } catch (_) {}
+        }
+        throw fallbackErr;
+      }
     }
 
-    // Record verified transaction in ledger
-    const tx = await WalletTransaction.create({
-      type: "gift_sent",
-      status: "completed",
-      senderId: req.userId,
-      recipientId: recipientId,
-      roomId,
-      giftId: gift.id,
-      giftName: gift.name,
-      coinAmount: gift.cost,
-      diamondAmount: creatorDiamonds,
-      splitRatio: {
-        creator: 0.50,
-        platform: 0.50
-      },
-      idempotencyKey: idempotencyKey || null,
-      metadata: {
-        senderUsername: sender.username,
-        giftEmoji: gift.emoji,
-        platformShare
-      }
-    });
-
-    // Realtime broadcast to Live room via Socket.IO
-    const io = req.app.get("io");
-    if (io) {
-      io.to("live:" + roomId).emit("liveGiftSent", {
-        roomId,
-        senderId: req.userId,
-        senderName: sender.username || ("User " + String(req.userId).slice(-4)),
-        recipientId,
-        giftId: gift.id,
-        giftName: gift.name,
-        giftEmoji: gift.emoji,
-        giftCost: gift.cost,
-        hostDiamonds: recipient.diamonds || 0,
-        transactionId: tx._id
-      });
-    }
-
-    return res.json({
-      ok: true,
-      message: `Successfully sent ${gift.name}!`,
-      remainingCoins: sender.coins,
-      hostDiamonds: recipient.diamonds,
-      creatorSplit: "50/50",
-      giftName: gift.name,
-      giftEmoji: gift.emoji
-    });
   } catch (error) {
     console.error("Gift transaction error:", error);
     return res.status(500).json({
       ok: false,
-      message: "Database transaction error processing gift."
+      message: "Database error processing gift transaction."
     });
   }
 });
