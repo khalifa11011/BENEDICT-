@@ -1217,6 +1217,7 @@ window.addEventListener("beforeunload", () => {
 // =======================================================
 function setupViewportHandler() {
   const root = document.documentElement;
+  let baseHeight = window.innerHeight;
 
   const resetScroll = () => {
     if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0 || document.body.scrollTop !== 0) {
@@ -1228,19 +1229,26 @@ function setupViewportHandler() {
 
   const updateViewport = () => {
     resetScroll();
+    const chatInput = $("chatInput");
+    const isInputFocused = chatInput && document.activeElement === chatInput;
+
     if (window.visualViewport) {
       const vv = window.visualViewport;
       const height = Math.round(vv.height);
       root.style.setProperty("--app-height", `${height}px`);
 
-      // Detect keyboard presence by comparing visual height against window height
-      const keyboardHeight = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
-      const isKeyboardOpen = keyboardHeight > 60;
+      // Detect keyboard: height shrink compared to base height, or input focused
+      const diff = Math.max(0, Math.round(baseHeight - vv.height));
+      const isKeyboardOpen = isInputFocused || diff > 100;
       document.body.classList.toggle("keyboard-open", isKeyboardOpen);
-      root.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
+      root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? (diff || 280) : 0}px`);
     } else {
-      root.style.setProperty("--app-height", `${window.innerHeight}px`);
-      root.style.setProperty("--keyboard-height", "0px");
+      const height = window.innerHeight;
+      root.style.setProperty("--app-height", `${height}px`);
+      const diff = Math.max(0, Math.round(baseHeight - height));
+      const isKeyboardOpen = isInputFocused || diff > 100;
+      document.body.classList.toggle("keyboard-open", isKeyboardOpen);
+      root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? (diff || 280) : 0}px`);
     }
   };
 
@@ -1250,12 +1258,18 @@ function setupViewportHandler() {
   }
   window.addEventListener("resize", updateViewport);
   window.addEventListener("scroll", resetScroll);
-  window.addEventListener("orientationchange", () => setTimeout(updateViewport, 150));
+  window.addEventListener("orientationchange", () => {
+    setTimeout(() => {
+      baseHeight = window.innerHeight;
+      updateViewport();
+    }, 200);
+  });
 
   const chatInput = $("chatInput");
   if (chatInput) {
     chatInput.addEventListener("focus", () => {
       document.body.classList.add("chat-focus");
+      document.body.classList.add("keyboard-open");
       requestAnimationFrame(resetScroll);
       setTimeout(resetScroll, 50);
       setTimeout(resetScroll, 150);
@@ -1264,6 +1278,7 @@ function setupViewportHandler() {
 
     chatInput.addEventListener("blur", () => {
       document.body.classList.remove("chat-focus");
+      document.body.classList.remove("keyboard-open");
       requestAnimationFrame(resetScroll);
       setTimeout(resetScroll, 50);
       setTimeout(updateViewport, 150);
