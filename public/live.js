@@ -1202,6 +1202,7 @@ $("chatSubmitForm").addEventListener("submit", (e) => {
 
   addComment(currentUsername || "You", message, false, "★1");
   input.value = "";
+  input.blur();
 });
 
 window.addEventListener("pagehide", stopLocalMedia);
@@ -1209,7 +1210,90 @@ window.addEventListener("beforeunload", () => {
   if (socket && currentRoom && !isHost) socket.emit("leaveLiveRoom");
 });
 
+
+// =======================================================
+// MOBILE KEYBOARD & VIEWPORT PINNING CONTROLLER
+// Prevents virtual keyboard from scrolling stage / top bar off-screen
+// =======================================================
+function setupViewportHandler() {
+  const root = document.documentElement;
+
+  const resetScroll = () => {
+    if (window.scrollY !== 0 || document.documentElement.scrollTop !== 0 || document.body.scrollTop !== 0) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  };
+
+  const updateViewport = () => {
+    resetScroll();
+    if (window.visualViewport) {
+      const vv = window.visualViewport;
+      const height = Math.round(vv.height);
+      root.style.setProperty("--app-height", `${height}px`);
+
+      // Detect keyboard presence by comparing visual height against window height
+      const keyboardHeight = Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+      const isKeyboardOpen = keyboardHeight > 60;
+      document.body.classList.toggle("keyboard-open", isKeyboardOpen);
+      root.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
+    } else {
+      root.style.setProperty("--app-height", `${window.innerHeight}px`);
+      root.style.setProperty("--keyboard-height", "0px");
+    }
+  };
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", updateViewport);
+    window.visualViewport.addEventListener("scroll", updateViewport);
+  }
+  window.addEventListener("resize", updateViewport);
+  window.addEventListener("scroll", resetScroll);
+  window.addEventListener("orientationchange", () => setTimeout(updateViewport, 150));
+
+  const chatInput = $("chatInput");
+  if (chatInput) {
+    chatInput.addEventListener("focus", () => {
+      document.body.classList.add("chat-focus");
+      requestAnimationFrame(resetScroll);
+      setTimeout(resetScroll, 50);
+      setTimeout(resetScroll, 150);
+      setTimeout(updateViewport, 200);
+    });
+
+    chatInput.addEventListener("blur", () => {
+      document.body.classList.remove("chat-focus");
+      requestAnimationFrame(resetScroll);
+      setTimeout(resetScroll, 50);
+      setTimeout(updateViewport, 150);
+    });
+  }
+
+  // Tapping the video stage or comments stream dismisses keyboard and blurs input
+  const stageWrapper = $("stageWrapper");
+  if (stageWrapper) {
+    stageWrapper.addEventListener("touchstart", () => {
+      if (document.activeElement === chatInput) {
+        chatInput.blur();
+      }
+    }, { passive: true });
+  }
+
+  const commentsContainer = $("commentsContainer");
+  if (commentsContainer) {
+    commentsContainer.addEventListener("touchstart", () => {
+      if (document.activeElement === chatInput) {
+        chatInput.blur();
+      }
+    }, { passive: true });
+  }
+
+  updateViewport();
+}
+
 // Init
+setupViewportHandler();
 connect();
 
 })();
