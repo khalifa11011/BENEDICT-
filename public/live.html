@@ -1165,7 +1165,7 @@ body.chat-focus .dock-input-capsule {
 .live-dock { transition: transform 0.18s ease-out; will-change: transform; }
 body.keyboard-open .live-dock,
 body.chat-focus .live-dock {
-  transform: translate3d(0, calc(-1 * var(--keyboard-height, 0px)), 0);
+  transform: translate3d(0, calc(-1 * var(--dock-lift, var(--keyboard-height, 0px))), 0);
   background: rgba(0, 0, 0, 0.92);
 }
 body.keyboard-open .stage-wrapper.mode-guests,
