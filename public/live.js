@@ -326,6 +326,7 @@ function renderStageTiles() {
   // If in Solo layout, render only the host
   if (capacity === 1) {
     rebindParticipantMedia();
+    scheduleGuestStageFit();
     return;
   }
 
@@ -344,6 +345,7 @@ function renderStageTiles() {
   }
 
   rebindParticipantMedia();
+  scheduleGuestStageFit();
 }
 
 function createHostTile() {
@@ -1212,6 +1214,82 @@ window.addEventListener("beforeunload", () => {
 
 
 // =======================================================
+// GUEST STAGE FIT
+// Shrinks multi-guest grids (proportionally, centered) so every seat row
+// stays visible between the top bar and the dock, e.g. when the keyboard is open
+// or on short screens. Solo mode is left untouched.
+// =======================================================
+let guestStageFitFrame = 0;
+
+function scheduleGuestStageFit() {
+  if (guestStageFitFrame) cancelAnimationFrame(guestStageFitFrame);
+  guestStageFitFrame = requestAnimationFrame(() => {
+    guestStageFitFrame = 0;
+    fitGuestStage();
+  });
+}
+
+function fitGuestStage() {
+  const root = document.documentElement;
+  const wrapper = $("stageWrapper");
+  const grid = $("stageGrid");
+  const app = document.querySelector(".live-app");
+  const dock = document.querySelector(".live-dock");
+  if (!wrapper || !grid || !app) return;
+
+  grid.style.width = "";
+  grid.style.marginLeft = "";
+  grid.style.marginRight = "";
+
+  if (!wrapper.classList.contains("mode-guests")) {
+    root.style.removeProperty("--stage-available-height");
+    return;
+  }
+
+  const appRect = app.getBoundingClientRect();
+  const fullWidth = grid.getBoundingClientRect().width;
+  if (!appRect.height || !fullWidth) return;
+
+  const keyboardOpen = document.body.classList.contains("keyboard-open");
+  const wrapperStyle = getComputedStyle(wrapper);
+  const padY = (parseFloat(wrapperStyle.paddingTop) || 0) + (parseFloat(wrapperStyle.paddingBottom) || 0);
+  const stageTop = wrapper.getBoundingClientRect().top - appRect.top;
+  const dockHeight = dock ? dock.getBoundingClientRect().height : 0;
+
+  // Space between the stage top and the dock top.
+  let available = Math.floor(appRect.height - stageTop - dockHeight - 4);
+  root.style.setProperty("--stage-available-height", `${Math.max(0, available)}px`);
+
+  // With the keyboard closed, respect the stage's own CSS max-height (leaves room for comments).
+  if (!keyboardOpen) {
+    const cssMax = parseFloat(wrapperStyle.maxHeight);
+    if (Number.isFinite(cssMax)) available = Math.min(available, cssMax);
+  }
+  const target = available - padY;
+  if (target <= 0) return;
+
+  const naturalHeight = grid.getBoundingClientRect().height;
+  if (naturalHeight <= target + 0.5) return;
+
+  const minWidth = fullWidth * 0.35;
+  const applyWidth = (w) => {
+    const width = Math.max(minWidth, Math.min(fullWidth, w));
+    grid.style.width = `${width}px`;
+    grid.style.marginLeft = "auto";
+    grid.style.marginRight = "auto";
+    return grid.getBoundingClientRect().height;
+  };
+
+  // Tile heights follow width via aspect-ratio, so height is ~linear in width.
+  let w1 = fullWidth * (target / naturalHeight);
+  let h1 = applyWidth(w1);
+  if (h1 > target + 0.5 && fullWidth - w1 > 1) {
+    const slope = (naturalHeight - h1) / (fullWidth - w1);
+    if (slope > 0) applyWidth(w1 - (h1 - target) / slope - 1);
+  }
+}
+
+// =======================================================
 // MOBILE KEYBOARD & VIEWPORT PINNING CONTROLLER
 // Prevents virtual keyboard from scrolling stage / top bar off-screen
 // =======================================================
@@ -1227,30 +1305,64 @@ function setupViewportHandler() {
     }
   };
 
+  // Reads the keyboard rectangle from the VirtualKeyboard API (Chromium/Android) when supported.
+  // Only reports a height when the browser overlays the keyboard on top of content.
+  const readVirtualKeyboardHeight = () => {
+    const vk = navigator.virtualKeyboard;
+    if (!vk || !vk.boundingRect) return 0;
+    return Math.max(0, Math.round(vk.boundingRect.height || 0));
+  };
+
+  const isEditableFocused = () => {
+    const el = document.activeElement;
+    if (!el || el === document.body) return false;
+    return el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  };
+
   const updateViewport = () => {
     resetScroll();
     const chatInput = $("chatInput");
     const isInputFocused = chatInput && document.activeElement === chatInput;
 
-    if (window.visualViewport) {
-      const vv = window.visualViewport;
-      const height = Math.round(vv.height);
-      root.style.setProperty("--app-height", `${height}px`);
+    const vv = window.visualViewport;
+    const layoutHeight = window.innerHeight;
+    const visibleHeight = vv ? vv.height : layoutHeight;
+    // Android Chrome / WebViews may pan the visual viewport instead of resizing it.
+    // offsetTop is how far the visible area has been pushed down inside the layout viewport.
+    const visibleTop = vv ? Math.max(0, vv.offsetTop) : 0;
 
-      // Detect keyboard: height shrink compared to base height, or input focused
-      const diff = Math.max(0, Math.round(baseHeight - vv.height));
-      const isKeyboardOpen = isInputFocused || diff > 100;
-      document.body.classList.toggle("keyboard-open", isKeyboardOpen);
-      root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? (diff || 280) : 0}px`);
-    } else {
-      const height = window.innerHeight;
-      root.style.setProperty("--app-height", `${height}px`);
-      const diff = Math.max(0, Math.round(baseHeight - height));
-      const isKeyboardOpen = isInputFocused || diff > 100;
-      document.body.classList.toggle("keyboard-open", isKeyboardOpen);
-      root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? (diff || 280) : 0}px`);
+    // Track the keyboard-closed height so a resized layout viewport can be measured.
+    if (!isEditableFocused()) baseHeight = layoutHeight;
+    else if (layoutHeight > baseHeight) baseHeight = layoutHeight;
+
+    // Keyboard height = layout shrink (resizes-content / adjustResize)
+    //                 + visual viewport shrink inside the layout viewport (resizes-visual / overlay)
+    const resizedBy = Math.max(0, baseHeight - layoutHeight);
+    const overlaidBy = Math.max(0, layoutHeight - visibleHeight);
+    const vkHeight = readVirtualKeyboardHeight();
+    const keyboardHeight = Math.round(Math.max(resizedBy + overlaidBy, vkHeight));
+    const isKeyboardOpen = isInputFocused || keyboardHeight > 100;
+
+    // Visible app height: the visual viewport, further reduced if the VirtualKeyboard API
+    // reports an overlaying keyboard that the visual viewport does not account for.
+    let appHeight = visibleHeight;
+    if (vkHeight > resizedBy + overlaidBy + 1) {
+      appHeight = Math.min(appHeight, layoutHeight - vkHeight);
     }
+    appHeight = Math.max(0, Math.round(appHeight));
+
+    root.style.setProperty("--app-height", `${appHeight}px`);
+    // Pin the app to the visible area so the dock sits directly on top of the keyboard.
+    root.style.setProperty("--app-offset-top", `${isKeyboardOpen ? Math.round(visibleTop) : 0}px`);
+    root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? keyboardHeight : 0}px`);
+    document.body.classList.toggle("keyboard-open", isKeyboardOpen);
+
+    scheduleGuestStageFit();
   };
+
+  if (navigator.virtualKeyboard && typeof navigator.virtualKeyboard.addEventListener === "function") {
+    navigator.virtualKeyboard.addEventListener("geometrychange", updateViewport);
+  }
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener("resize", updateViewport);
@@ -1260,7 +1372,8 @@ function setupViewportHandler() {
   window.addEventListener("scroll", resetScroll);
   window.addEventListener("orientationchange", () => {
     setTimeout(() => {
-      baseHeight = window.innerHeight;
+      // Don't treat a keyboard-shrunk height as the new keyboard-closed baseline
+      if (!isEditableFocused()) baseHeight = window.innerHeight;
       updateViewport();
     }, 200);
   });

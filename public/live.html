@@ -52,6 +52,7 @@ body {
 }
 .live-app {
   position: relative;
+  top: var(--app-offset-top, 0px);
   width: 100%;
   max-width: 480px;
   height: var(--app-height, 100dvh);
@@ -1163,7 +1164,8 @@ body.chat-focus .dock-input-capsule {
 body.keyboard-open .stage-wrapper.mode-guests,
 body.chat-focus .stage-wrapper.mode-guests {
   margin-top: calc(64px + env(safe-area-inset-top, 0px));
-  max-height: calc(var(--app-height, 100dvh) - 64px);
+  /* Set by live.js: visible height minus stage top offset and dock height */
+  max-height: var(--stage-available-height, calc(var(--app-height, 100dvh) - 64px));
 }
 body.keyboard-open .stage-grid.layout-grid-9 .tile-slot,
 body.chat-focus .stage-grid.layout-grid-9 .tile-slot {
