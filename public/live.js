@@ -1247,26 +1247,62 @@ function setupViewportHandler() {
     root.style.setProperty("--stage-scale", scale.toFixed(3));
   };
 
+  // Keyboard height from the Chrome VirtualKeyboard API, when the browser supports it.
+  let vkHeight = 0;
+  const vk = navigator.virtualKeyboard;
+  if (vk && "overlaysContent" in vk) {
+    try {
+      vk.overlaysContent = true;
+      vk.addEventListener("geometrychange", (e) => {
+        const rect = (e && e.target && e.target.boundingRect) || vk.boundingRect;
+        vkHeight = rect ? Math.round(rect.height) : 0;
+        updateViewport();
+      });
+    } catch (err) { /* unsupported: fall back to visualViewport */ }
+  }
+
+  // Last-resort estimate when the browser reports nothing while the input is focused.
+  let useEstimate = false;
+  const estimateKeyboard = () => Math.round(baseHeight * 0.42);
+
   const updateViewport = () => {
     resetScroll();
     const chatInput = $("chatInput");
     const isInputFocused = chatInput && document.activeElement === chatInput;
 
-    const visibleHeight = window.visualViewport
-      ? window.visualViewport.height + window.visualViewport.offsetTop
-      : window.innerHeight;
-    const diff = Math.max(0, Math.round(baseHeight - visibleHeight));
-    const isKeyboardOpen = diff > 100;
+    // Measure the keyboard every way the browser allows and take the largest:
+    // 1) VirtualKeyboard API  2) visual viewport shrink (overlay mode)  3) window shrink (resize mode)
+    const vv = window.visualViewport;
+    const vvHeight = vv ? vv.height : window.innerHeight;
+    const vvTop = vv ? vv.offsetTop : 0;
+    const fromViewport = Math.round(baseHeight - vvHeight);
+    const fromWindow = Math.round(baseHeight - window.innerHeight);
+    let diff = Math.max(0, vkHeight, fromViewport, fromWindow);
+    let isKeyboardOpen = diff > 100;
+
+    if (isKeyboardOpen) useEstimate = false;
+    if (!isKeyboardOpen && isInputFocused && useEstimate) {
+      diff = estimateKeyboard();
+      isKeyboardOpen = true;
+    }
 
     // Keyboard closed: track the real full height (e.g. when the browser bar hides)
     if (!isKeyboardOpen && !isInputFocused && window.innerHeight > 0) {
-      baseHeight = Math.max(window.innerHeight, Math.round(visibleHeight));
+      baseHeight = Math.max(window.innerHeight, Math.round(vvHeight));
       root.style.setProperty("--app-height", `${baseHeight}px`);
     }
 
+    // Lift the dock so its bottom sits exactly on the top edge of the keyboard,
+    // even if the browser panned the visible area.
     const keyboardHeight = isKeyboardOpen ? diff : 0;
+    const visibleBottom = vkHeight > 0 || useEstimate
+      ? baseHeight - keyboardHeight
+      : Math.min(baseHeight, vvTop + vvHeight);
+    const lift = isKeyboardOpen ? Math.max(0, Math.round(baseHeight - visibleBottom)) : 0;
+
     document.body.classList.toggle("keyboard-open", isKeyboardOpen || isInputFocused);
     root.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
+    root.style.setProperty("--dock-lift", `${lift}px`);
     fitGuestStage(keyboardHeight);
   };
 
@@ -1292,12 +1328,22 @@ function setupViewportHandler() {
       requestAnimationFrame(resetScroll);
       setTimeout(resetScroll, 50);
       setTimeout(resetScroll, 150);
-      setTimeout(updateViewport, 200);
+      useEstimate = false;
+      [120, 250, 400, 700, 1000].forEach((t) => setTimeout(updateViewport, t));
+      // Some Android browsers never report the keyboard: fall back to an estimate.
+      setTimeout(() => {
+        if (document.activeElement !== chatInput) return;
+        const kb = getComputedStyle(root).getPropertyValue("--keyboard-height").trim();
+        if (!kb || kb === "0px") { useEstimate = true; updateViewport(); }
+      }, 1200);
     });
 
     chatInput.addEventListener("blur", () => {
       document.body.classList.remove("chat-focus");
       document.body.classList.remove("keyboard-open");
+      useEstimate = false;
+      root.style.setProperty("--keyboard-height", "0px");
+      root.style.setProperty("--dock-lift", "0px");
       requestAnimationFrame(resetScroll);
       setTimeout(resetScroll, 50);
       setTimeout(updateViewport, 150);
