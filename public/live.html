@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
 <meta name="theme-color" content="#000000">
 <title>BENEDICT Live</title>
 <link rel="stylesheet" href="/style.css?v=5">
@@ -413,9 +413,10 @@ body {
   margin-top: calc(76px + env(safe-area-inset-top, 0px));
   width: 100%;
   height: auto;
-  max-height: 52vh;
   padding: 4px 6px;
   flex-shrink: 0;
+  flex-grow: 0;
+  transform-origin: top center;
 }
 .stage-wrapper.mode-guests .stage-grid {
   width: 100%;
@@ -475,20 +476,20 @@ body {
   border-radius: 12px;
 }
 
-/* 5. Panel (1 Host Left 67% + Vertical Stack Right 33%) */
+/* 5. Panel (TikTok multi-guest: 1 big tile left + 2x4 small tiles right) */
 .stage-grid.layout-panel {
-  grid-template-columns: 2fr 1fr;
-  grid-template-rows: repeat(3, 1fr);
-  gap: 5px;
-  max-height: 48vh;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(4, auto);
+  gap: 4px;
 }
 .stage-grid.layout-panel .tile-slot[data-slot="0"] {
-  grid-row: span 3;
-  border-radius: 12px;
+  grid-row: 1 / span 4;
+  grid-column: 1;
+  border-radius: 10px;
   height: 100%;
 }
 .stage-grid.layout-panel .tile-slot:not([data-slot="0"]) {
-  aspect-ratio: 1 / 0.96;
+  aspect-ratio: 1 / 0.95;
   border-radius: 8px;
 }
 
@@ -1159,31 +1160,28 @@ body.chat-focus .dock-input-capsule {
   box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
 }
 
-/* Keep multi-guest stage strictly pinned and scaled without collapsing tiles */
+/* TikTok-style keyboard: the keyboard overlays the bottom of the screen.
+   The stage keeps its size and position; only the dock lifts above the keyboard. */
+.live-dock { transition: transform 0.18s ease-out; will-change: transform; }
+body.keyboard-open .live-dock,
+body.chat-focus .live-dock {
+  transform: translate3d(0, calc(-1 * var(--keyboard-height, 0px)), 0);
+  background: rgba(0, 0, 0, 0.92);
+}
 body.keyboard-open .stage-wrapper.mode-guests,
 body.chat-focus .stage-wrapper.mode-guests {
-  margin-top: calc(64px + env(safe-area-inset-top, 0px));
-  max-height: calc(var(--app-height, 100dvh) - 64px);
+  margin-top: calc(76px + env(safe-area-inset-top, 0px));
+  transform: scale(var(--stage-scale, 1));
 }
-body.keyboard-open .stage-grid.layout-grid-9 .tile-slot,
-body.chat-focus .stage-grid.layout-grid-9 .tile-slot {
-  aspect-ratio: 1 / 0.92;
-}
-body.keyboard-open .stage-grid.layout-grid-6 .tile-slot,
-body.chat-focus .stage-grid.layout-grid-6 .tile-slot {
-  aspect-ratio: 1 / 0.92;
-}
-
 body.keyboard-open .comments-container,
 body.chat-focus .comments-container {
-  padding-bottom: 60px !important;
+  padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
 }
-
 body.keyboard-open .stage-wrapper.mode-solo ~ .comments-container,
 body.chat-focus .stage-wrapper.mode-solo ~ .comments-container {
-  height: calc(var(--app-height, 100dvh) - 130px);
-  max-height: 220px;
-  padding-bottom: 60px !important;
+  height: auto;
+  max-height: calc(var(--app-height, 100dvh) - var(--keyboard-height, 0px) - 120px);
+  padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
 }
 </style>
 </head>

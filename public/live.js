@@ -252,7 +252,7 @@ const LAYOUT_CAPACITIES = {
   "grid-6": 6,
   "grid-4": 4,
   "grid-3": 3,
-  "panel": 4,
+  "panel": 9,
   "spotlight": 5,
   "battle": 2,
   "top-bottom": 2,
@@ -1227,29 +1227,47 @@ function setupViewportHandler() {
     }
   };
 
+  // Lock the app height to the full screen (no keyboard) so the layout never shrinks.
+  root.style.setProperty("--app-height", `${baseHeight}px`);
+
+  // If the keyboard leaves too little room, scale the guest stage down so it
+  // never sits under the dock (only happens on very short screens).
+  const fitGuestStage = (keyboardHeight) => {
+    const stage = $("stageWrapper");
+    if (!stage || !stage.classList.contains("mode-guests") || keyboardHeight <= 0) {
+      root.style.setProperty("--stage-scale", "1");
+      return;
+    }
+    const dock = document.querySelector(".live-dock");
+    const dockHeight = dock ? dock.offsetHeight : 54;
+    const stageTop = stage.offsetTop;
+    const stageHeight = stage.offsetHeight;
+    const room = baseHeight - keyboardHeight - dockHeight - 6 - stageTop;
+    const scale = stageHeight > 0 && room < stageHeight ? Math.max(0.5, room / stageHeight) : 1;
+    root.style.setProperty("--stage-scale", scale.toFixed(3));
+  };
+
   const updateViewport = () => {
     resetScroll();
     const chatInput = $("chatInput");
     const isInputFocused = chatInput && document.activeElement === chatInput;
 
-    if (window.visualViewport) {
-      const vv = window.visualViewport;
-      const height = Math.round(vv.height);
-      root.style.setProperty("--app-height", `${height}px`);
+    const visibleHeight = window.visualViewport
+      ? window.visualViewport.height + window.visualViewport.offsetTop
+      : window.innerHeight;
+    const diff = Math.max(0, Math.round(baseHeight - visibleHeight));
+    const isKeyboardOpen = diff > 100;
 
-      // Detect keyboard: height shrink compared to base height, or input focused
-      const diff = Math.max(0, Math.round(baseHeight - vv.height));
-      const isKeyboardOpen = isInputFocused || diff > 100;
-      document.body.classList.toggle("keyboard-open", isKeyboardOpen);
-      root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? (diff || 280) : 0}px`);
-    } else {
-      const height = window.innerHeight;
-      root.style.setProperty("--app-height", `${height}px`);
-      const diff = Math.max(0, Math.round(baseHeight - height));
-      const isKeyboardOpen = isInputFocused || diff > 100;
-      document.body.classList.toggle("keyboard-open", isKeyboardOpen);
-      root.style.setProperty("--keyboard-height", `${isKeyboardOpen ? (diff || 280) : 0}px`);
+    // Keyboard closed: track the real full height (e.g. when the browser bar hides)
+    if (!isKeyboardOpen && !isInputFocused && window.innerHeight > 0) {
+      baseHeight = Math.max(window.innerHeight, Math.round(visibleHeight));
+      root.style.setProperty("--app-height", `${baseHeight}px`);
     }
+
+    const keyboardHeight = isKeyboardOpen ? diff : 0;
+    document.body.classList.toggle("keyboard-open", isKeyboardOpen || isInputFocused);
+    root.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
+    fitGuestStage(keyboardHeight);
   };
 
   if (window.visualViewport) {
@@ -1261,6 +1279,7 @@ function setupViewportHandler() {
   window.addEventListener("orientationchange", () => {
     setTimeout(() => {
       baseHeight = window.innerHeight;
+      root.style.setProperty("--app-height", `${baseHeight}px`);
       updateViewport();
     }, 200);
   });
