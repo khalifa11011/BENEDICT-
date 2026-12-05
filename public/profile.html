@@ -3,1797 +3,25 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0", viewport-fit=cover", interactive-widget=resizes-content">
 
 <title>BENEDICT - Profile</title>
 
 <link rel="stylesheet" href="style.css?v=5">
 
-<style>
 
-/* =========================
-   BENEDICT FACEBOOK-STYLE PROFILE
-========================= */
-
-body {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(212,175,55,.08), transparent 32%),
-    #080808;
-  color: #f5f5f5;
-}
-
-.profile-page {
-  width: 100%;
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 0 0 90px;
-}
-
-/* COVER */
-
-.profile-cover {
-  position: relative;
-  height: 280px;
-  background:
-    radial-gradient(circle at 50% 30%, rgba(212,175,55,.22), transparent 38%),
-    linear-gradient(135deg, #050505, #171717 55%, #080808);
-  border-bottom: 1px solid rgba(212,175,55,.35);
-  overflow: visible;
-}
-
-.profile-cover::after {
-  content: "✦ BENEDICT ✦";
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: rgba(212,175,55,.12);
-  font-size: 42px;
-  font-weight: 900;
-  letter-spacing: 6px;
-}
-
-/* PROFILE HEADER */
-
-.profile-main {
-  position: relative;
-  background:
-    linear-gradient(180deg, #151515 0%, #0d0d0d 100%);
-  padding: 0 28px 18px;
-  border-bottom: 1px solid rgba(212,175,55,.22);
-  box-shadow: 0 8px 25px rgba(0,0,0,.35);
-}
-
-.profile-avatar-wrap {
-  position: relative;
-  width: 168px;
-  height: 168px;
-  margin-top: -84px;
-  z-index: 5;
-}
-
-.profile-avatar,
-.profile-picture {
-  width: 168px;
-  height: 168px;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #161616;
-  border: 5px solid #111111;
-  box-shadow: 0 3px 14px rgba(0,0,0,.25);
-}
-
-.profile-avatar-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 58px;
-  color: #d4af37;
-}
-
-/* NAME */
-
-.profile-identity {
-  margin-top: 8px;
-}
-
-.profile-name {
-  margin: 0;
-  font-size: 30px;
-  font-weight: 800;
-  color: #f5f5f5;
-}
-
-.profile-username {
-  margin: 4px 0 8px;
-  color: #aaa;
-  font-size: 15px;
-}
-
-/* BIO */
-
-.profile-bio {
-  max-width: 650px;
-  margin: 8px 0;
-  color: #ddd;
-  line-height: 1.5;
-}
-
-.profile-details {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 10px;
-  color: #aaa;
-  font-size: 14px;
-}
-
-.profile-details a {
-  color: #8b6b18;
-}
-
-/* ACTIONS */
-
-.profile-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.profile-actions button {
-  border: 1px solid #d4af37;
-  border-radius: 8px;
-  padding: 10px 18px;
-  font-weight: 700;
-}
-
-.profile-actions button:first-child {
-  background: #d4af37;
-  color: #111;
-}
-
-.profile-actions button:last-child {
-  background: #f0f2f5;
-  color: #222;
-}
-
-/* STATS */
-
-.profile-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0;
-  margin-top: 20px;
-  border-top: 1px solid #e4e6eb;
-  padding-top: 14px;
-}
-
-.stat {
-  min-width: 110px;
-  padding: 4px 18px 4px 0;
-  text-align: left;
-}
-
-.stat strong {
-  display: block;
-  color: #f5f5f5;
-  font-size: 20px;
-}
-
-.stat span {
-  color: #aaa;
-  font-size: 13px;
-}
-
-/* PROFILE TABS */
-
-.profile-tabs {
-  display: flex;
-  overflow-x: auto;
-  background: #111111;
-  border-bottom: 1px solid rgba(212,175,55,.22);
-}
-
-.profile-tabs button {
-  flex: 0 0 auto;
-  padding: 16px 22px;
-  background: transparent;
-  color: #aaa;
-  border: 0;
-  font-weight: 700;
-  border-bottom: 3px solid transparent;
-}
-
-.profile-tabs button.active {
-  color: #8b6b18;
-  border-bottom-color: #d4af37;
-}
-
-/* CONTENT */
-
-.profile-content {
-  padding: 18px 12px;
-}
-
-.profile-section {
-  background: linear-gradient(180deg, #171717, #101010);
-  border: 1px solid rgba(212,175,55,.20);
-  border-radius: 14px;
-  padding: 18px;
-  margin-bottom: 14px;
-}
-
-.profile-section h2 {
-  margin: 0 0 15px;
-  color: #f5f5f5;
-}
-
-/* POSTS */
-
-.profile-post {
-  background: linear-gradient(180deg, #171717, #101010);
-  border: 1px solid rgba(212,175,55,.20);
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 12px;
-}
-
-.profile-post p {
-  color: #222;
-  line-height: 1.5;
-}
-
-.profile-post img {
-  display: block;
-  width: 100%;
-  max-height: 600px;
-  object-fit: cover;
-  border-radius: 10px;
-  margin-top: 12px;
-}
-
-/* EDIT */
-
-.edit-profile {
-  display: none;
-}
-
-.edit-profile.show {
-  display: block;
-}
-
-.edit-profile input,
-.edit-profile textarea {
-  width: 100%;
-  margin: 7px 0;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
-.edit-profile button {
-  margin-top: 8px;
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-  .profile-cover {
-    height: 190px;
-  }
-
-  .profile-cover::after {
-    font-size: 25px;
-    letter-spacing: 3px;
-  }
-
-  .profile-main {
-    padding: 0 14px 16px;
-  }
-
-  .profile-avatar-wrap {
-    width: 120px;
-    height: 120px;
-    margin-top: -60px;
-  }
-
-  .profile-avatar,
-  .profile-picture {
-    width: 120px;
-    height: 120px;
-    border-width: 4px;
-  }
-
-  .profile-name {
-    font-size: 25px;
-  }
-
-  .profile-actions button {
-    flex: 1;
-    min-width: 130px;
-  }
-
-  .stat {
-    min-width: 90px;
-    padding-right: 10px;
-  }
-
-  .profile-tabs button {
-    padding: 14px 16px;
-  }
-
-  .profile-content {
-    padding: 10px 7px;
-  }
-
-  .profile-section,
-  .profile-post {
-    border-radius: 10px;
-  }
-
-}
-
-
-/* =========================
-   DIRECT PHOTO BUTTONS
-========================= */
-
-.cover-overlay {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  z-index: 10;
-}
-
-.cover-change-btn {
-  background: rgba(10,10,10,.88) !important;
-  color: #d4af37 !important;
-  border: 1px solid rgba(212,175,55,.7) !important;
-  border-radius: 9px !important;
-  padding: 10px 15px !important;
-  font-weight: 700 !important;
-  backdrop-filter: blur(8px);
-}
-
-.profile-picture-button {
-  position: absolute;
-  right: 4px;
-  bottom: 8px;
-  width: 42px !important;
-  height: 42px !important;
-  min-height: 42px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  background: #d4af37 !important;
-  color: #111 !important;
-  border: 4px solid #fff !important;
-  z-index: 20;
-  font-size: 18px !important;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-}
-
-.profile-main {
-  background:
-    linear-gradient(180deg, #181818 0%, #111111 100%) !important;
-  border-bottom: 1px solid rgba(212,175,55,.25) !important;
-}
-
-.profile-name {
-  color: #ffffff !important;
-}
-
-.profile-username {
-  color: #aaa !important;
-}
-
-.profile-bio {
-  color: #ddd !important;
-}
-
-.profile-details {
-  color: #bbb !important;
-}
-
-.profile-details a {
-  color: #d4af37 !important;
-}
-
-.profile-stats {
-  border-top-color: rgba(212,175,55,.2) !important;
-}
-
-.stat strong {
-  color: #d4af37 !important;
-}
-
-.stat span {
-  color: #aaa !important;
-}
-
-.profile-tabs {
-  background: #151515 !important;
-  border-bottom-color: rgba(212,175,55,.2) !important;
-}
-
-.profile-tabs button {
-  color: #aaa !important;
-}
-
-.profile-tabs button.active {
-  color: #d4af37 !important;
-  border-bottom-color: #d4af37 !important;
-}
-
-.profile-content {
-  background:
-    radial-gradient(circle at top, rgba(212,175,55,.06), transparent 35%),
-    #0b0b0b;
-}
-
-.profile-section,
-.profile-post {
-  background: #151515 !important;
-  border-color: rgba(212,175,55,.18) !important;
-  color: #eee;
-}
-
-.profile-section h2,
-.profile-section h3 {
-  color: #fff !important;
-}
-
-.profile-post p {
-  color: #ddd !important;
-}
-
-.edit-profile input,
-.edit-profile textarea,
-.edit-profile select {
-  width: 100%;
-  margin: 7px 0;
-  padding: 13px;
-  box-sizing: border-box;
-  background: #0d0d0d;
-  color: #fff;
-  border: 1px solid #333;
-  border-radius: 8px;
-}
-
-.edit-profile select {
-  min-height: 45px;
-}
-
-.edit-profile input:focus,
-.edit-profile textarea:focus,
-.edit-profile select:focus {
-  border-color: #d4af37;
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(212,175,55,.12);
-}
-
-@media (max-width: 600px) {
-
-  .cover-overlay {
-    right: 10px;
-    bottom: 10px;
-  }
-
-  .cover-change-btn {
-    padding: 8px 10px !important;
-    font-size: 12px !important;
-  }
-
-  .profile-picture-button {
-    width: 38px !important;
-    height: 38px !important;
-    min-height: 38px !important;
-  }
-
-}
-
-
-/* =========================================================
-   BENEDICT PROFILE V1 — MAIN PROFILE REDESIGN
-========================================================= */
-
-.profile-page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding-bottom: 100px;
-}
-
-.profile-cover {
-  height: 300px;
-  border-radius: 0 0 18px 18px;
-  border: 1px solid rgba(212,175,55,.25);
-  border-top: 0;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(212,175,55,.20), transparent 38%),
-    linear-gradient(135deg, #030303 0%, #151515 50%, #050505 100%);
-  box-shadow: 0 10px 35px rgba(0,0,0,.45);
-}
-
-.profile-cover::after {
-  color: rgba(212,175,55,.10);
-  font-size: 46px;
-  letter-spacing: 8px;
-}
-
-/* MAIN IDENTITY AREA */
-
-.profile-main {
-  padding: 0 30px 22px !important;
-  border-radius: 0 0 18px 18px;
-}
-
-/* PROFILE PHOTO */
-
-.profile-avatar-wrap {
-  width: 178px;
-  height: 178px;
-  margin-top: -89px;
-}
-
-.profile-avatar,
-.profile-picture {
-  width: 178px;
-  height: 178px;
-  border-radius: 50%;
-  border: 6px solid #111 !important;
-  box-shadow:
-    0 0 0 2px rgba(212,175,55,.55),
-    0 8px 30px rgba(0,0,0,.55);
-}
-
-/* NAME */
-
-.profile-identity {
-  margin-top: 14px;
-}
-
-.profile-name {
-  font-size: 32px;
-  line-height: 1.15;
-  letter-spacing: -.4px;
-}
-
-.profile-username {
-  margin-top: 5px;
-  font-size: 14px;
-  color: #999 !important;
-}
-
-/* BIO */
-
-.profile-bio {
-  max-width: 700px;
-  margin-top: 12px;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
-/* DETAILS */
-
-.profile-details {
-  gap: 9px 18px;
-  margin-top: 13px;
-}
-
-.profile-details span,
-.profile-details a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-/* ACTIONS */
-
-.profile-actions {
-  margin-top: 20px;
-  gap: 10px;
-}
-
-.profile-actions button {
-  min-height: 42px;
-  padding: 10px 20px;
-  border-radius: 10px !important;
-  font-size: 14px;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-
-.profile-actions button:first-child {
-  background: linear-gradient(135deg, #d4af37, #a67c16) !important;
-  color: #080808 !important;
-  border-color: #d4af37 !important;
-  box-shadow: 0 4px 15px rgba(212,175,55,.16);
-}
-
-.profile-actions button:last-child {
-  background: #1b1b1b !important;
-  color: #eee !important;
-  border-color: rgba(212,175,55,.45) !important;
-}
-
-.profile-actions button:active {
-  transform: scale(.97);
-}
-
-/* STATS */
-
-.profile-stats {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 22px;
-  padding: 0 !important;
-  border-top: 1px solid rgba(212,175,55,.18) !important;
-  border-bottom: 1px solid rgba(212,175,55,.18);
-}
-
-.profile-stats .stat {
-  min-width: 0;
-  padding: 14px 10px;
-  text-align: center;
-  border-right: 1px solid rgba(212,175,55,.12);
-}
-
-.profile-stats .stat:last-child {
-  border-right: 0;
-}
-
-.profile-stats .stat strong {
-  font-size: 21px;
-  line-height: 1.2;
-}
-
-.profile-stats .stat span {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-}
-
-/* TABS */
-
-.profile-tabs {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  min-height: 52px;
-  box-shadow: 0 4px 15px rgba(0,0,0,.20);
-}
-
-.profile-tabs button {
-  min-width: 90px;
-  padding: 15px 20px;
-  font-size: 14px;
-}
-
-.profile-tabs button.active {
-  font-weight: 800;
-}
-
-/* CONTENT */
-
-.profile-content {
-  padding: 18px 10px 40px;
-}
-
-.profile-section {
-  border-radius: 16px;
-  padding: 18px;
-  margin-bottom: 16px;
-  box-shadow: 0 5px 20px rgba(0,0,0,.22);
-}
-
-.profile-section h2 {
-  font-size: 20px;
-}
-
-/* PROFILE POSTS */
-
-.profile-post {
-  border-radius: 14px;
-  padding: 16px;
-  margin-bottom: 14px;
-  box-shadow: 0 4px 16px rgba(0,0,0,.20);
-}
-
-.profile-post p {
-  margin: 0;
-  color: #ddd !important;
-  line-height: 1.55;
-}
-
-.profile-post img {
-  margin-top: 12px;
-  border-radius: 10px;
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-  .profile-page {
-    padding-bottom: 90px;
-  }
-
-  .profile-cover {
-    height: 215px;
-    border-radius: 0;
-  }
-
-  .profile-cover::after {
-    font-size: 24px;
-    letter-spacing: 4px;
-  }
-
-  .profile-main {
-    padding: 0 15px 18px !important;
-  }
-
-  .profile-avatar-wrap {
-    width: 132px;
-    height: 132px;
-    margin-top: -66px;
-  }
-
-  .profile-avatar,
-  .profile-picture {
-    width: 132px;
-    height: 132px;
-    border-width: 5px !important;
-  }
-
-  .profile-name {
-    font-size: 26px;
-  }
-
-  .profile-bio {
-    font-size: 14px;
-  }
-
-  .profile-details {
-    gap: 8px 14px;
-    font-size: 13px;
-  }
-
-  .profile-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .profile-actions button {
-    width: 100%;
-    min-width: 0 !important;
-    padding: 10px 8px;
-  }
-
-  .profile-stats .stat {
-    padding: 12px 5px;
-  }
-
-  .profile-stats .stat strong {
-    font-size: 18px;
-  }
-
-  .profile-tabs button {
-    min-width: 82px;
-    padding: 14px 13px;
-  }
-
-  .profile-content {
-    padding: 12px 7px 35px;
-  }
-
-}
-
-
-/* =========================================================
-   BENEDICT LUXURY PROFILE — LOVABLE-INSPIRED UPGRADE
-   Visual-only override. Existing JavaScript/API preserved.
-========================================================= */
-
-.profile-page {
-  max-width: 960px !important;
-  padding-bottom: 100px !important;
-}
-
-/* COVER */
-.profile-cover {
-  height: 300px !important;
-  border: 1px solid rgba(212,175,55,.28) !important;
-  border-radius: 0 0 22px 22px !important;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(212,175,55,.20), transparent 42%),
-    linear-gradient(145deg,#050505,#171717 55%,#080808) !important;
-  box-shadow: 0 18px 50px rgba(0,0,0,.45) !important;
-}
-
-.profile-cover::after {
-  color: rgba(212,175,55,.10) !important;
-  font-size: 44px !important;
-  letter-spacing: 7px !important;
-  pointer-events: none !important;
-}
-
-/* COVER BUTTON */
-.cover-change-btn {
-  border-radius: 999px !important;
-  padding: 10px 16px !important;
-  background: rgba(8,8,8,.86) !important;
-  border: 1px solid rgba(212,175,55,.65) !important;
-  color: #d4af37 !important;
-  box-shadow: 0 8px 25px rgba(0,0,0,.35) !important;
-}
-
-/* MAIN PROFILE CARD */
-.profile-main {
-  margin-top: 0 !important;
-  padding: 0 30px 24px !important;
-  border-radius: 0 0 22px 22px !important;
-  background:
-    linear-gradient(160deg,#1b1b1b,#101010) !important;
-  border: 1px solid rgba(212,175,55,.22) !important;
-  border-top: 0 !important;
-  box-shadow: 0 18px 45px rgba(0,0,0,.35) !important;
-}
-
-/* AVATAR */
-.profile-avatar-wrap {
-  width: 178px !important;
-  height: 178px !important;
-  margin-top: -89px !important;
-}
-
-.profile-avatar,
-.profile-picture {
-  width: 178px !important;
-  height: 178px !important;
-  border: 6px solid #0b0b0b !important;
-  box-shadow:
-    0 0 0 2px rgba(212,175,55,.75),
-    0 0 28px rgba(212,175,55,.18),
-    0 12px 35px rgba(0,0,0,.65) !important;
-}
-
-/* IDENTITY */
-.profile-identity {
-  margin-top: 16px !important;
-}
-
-.profile-name {
-  font-family: "Cormorant Garamond", Georgia, serif !important;
-  font-size: 34px !important;
-  font-weight: 700 !important;
-  letter-spacing: -.3px !important;
-  color: #fff !important;
-}
-
-.profile-username {
-  color: #999 !important;
-  font-size: 14px !important;
-}
-
-.profile-bio {
-  max-width: 720px !important;
-  color: #e4e4e4 !important;
-  line-height: 1.6 !important;
-}
-
-/* DETAILS */
-.profile-details {
-  color: #aaa !important;
-}
-
-.profile-details a {
-  color: #d4af37 !important;
-}
-
-.profile-details span,
-.profile-details a {
-  transition: color .2s ease;
-}
-
-.profile-details a:hover {
-  color: #f0d477 !important;
-}
-
-/* ACTIONS */
-.profile-actions {
-  gap: 10px !important;
-  margin-top: 20px !important;
-}
-
-.profile-actions button {
-  min-height: 44px !important;
-  padding: 10px 20px !important;
-  border-radius: 999px !important;
-  font-weight: 700 !important;
-  transition:
-    transform .15s ease,
-    box-shadow .15s ease,
-    background .15s ease !important;
-}
-
-.profile-actions button:first-child {
-  background: linear-gradient(135deg,#d4af37,#a67c16) !important;
-  color: #080808 !important;
-  border: 1px solid #d4af37 !important;
-  box-shadow: 0 7px 24px rgba(212,175,55,.16) !important;
-}
-
-.profile-actions button:last-child {
-  background: #191919 !important;
-  color: #eee !important;
-  border: 1px solid rgba(212,175,55,.40) !important;
-}
-
-.profile-actions button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 25px rgba(0,0,0,.35);
-}
-
-.profile-actions button:active {
-  transform: scale(.97);
-}
-
-/* FOLLOW / FRIEND BUTTONS */
-.profile-friend-actions button,
-#profileFollowActions button {
-  min-height: 44px !important;
-  padding: 10px 18px !important;
-  border-radius: 999px !important;
-  background: #191919 !important;
-  color: #eee !important;
-  border: 1px solid rgba(212,175,55,.45) !important;
-  font-weight: 700 !important;
-}
-
-#profileFollowActions button:first-child {
-  background: linear-gradient(135deg,#d4af37,#a67c16) !important;
-  color: #080808 !important;
-}
-
-/* STATS */
-.profile-stats {
-  margin-top: 24px !important;
-  padding: 0 !important;
-  display: grid !important;
-  grid-template-columns: repeat(3,1fr) !important;
-  border-top: 1px solid rgba(212,175,55,.20) !important;
-  border-bottom: 1px solid rgba(212,175,55,.20) !important;
-}
-
-.profile-stats .stat {
-  padding: 15px 10px !important;
-  text-align: center !important;
-  border-right: 1px solid rgba(212,175,55,.13) !important;
-}
-
-.profile-stats .stat:last-child {
-  border-right: 0 !important;
-}
-
-.profile-stats .stat strong {
-  color: #d4af37 !important;
-  font-size: 22px !important;
-}
-
-.profile-stats .stat span {
-  color: #999 !important;
-  font-size: 12px !important;
-}
-
-/* TABS */
-.profile-tabs {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 20 !important;
-  background: rgba(15,15,15,.94) !important;
-  backdrop-filter: blur(14px) !important;
-  border-bottom: 1px solid rgba(212,175,55,.22) !important;
-  box-shadow: 0 8px 25px rgba(0,0,0,.28) !important;
-}
-
-.profile-tabs button {
-  min-height: 52px !important;
-  color: #999 !important;
-  transition: color .2s ease, background .2s ease !important;
-}
-
-.profile-tabs button:hover {
-  color: #e8d28b !important;
-  background: rgba(212,175,55,.05) !important;
-}
-
-.profile-tabs button.active {
-  color: #d4af37 !important;
-  border-bottom-color: #d4af37 !important;
-  font-weight: 800 !important;
-}
-
-/* CONTENT */
-.profile-content {
-  padding: 20px 10px 45px !important;
-  background:
-    radial-gradient(circle at top,rgba(212,175,55,.055),transparent 36%),
-    #0b0b0b !important;
-}
-
-.profile-section,
-.profile-post {
-  background:
-    linear-gradient(160deg,#191919,#111111) !important;
-  border: 1px solid rgba(212,175,55,.18) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 12px 35px rgba(0,0,0,.28) !important;
-}
-
-.profile-section h2,
-.profile-section h3 {
-  color: #fff !important;
-}
-
-.profile-post p {
-  color: #ddd !important;
-}
-
-/* MOBILE */
-@media (max-width:600px) {
-
-  .profile-cover {
-    height: 215px !important;
-    border-radius: 0 !important;
-  }
-
-  .profile-cover::after {
-    font-size: 23px !important;
-    letter-spacing: 3px !important;
-  }
-
-  .profile-main {
-    padding: 0 15px 18px !important;
-    border-radius: 0 0 18px 18px !important;
-  }
-
-  .profile-avatar-wrap {
-    width: 132px !important;
-    height: 132px !important;
-    margin-top: -66px !important;
-  }
-
-  .profile-avatar,
-  .profile-picture {
-    width: 132px !important;
-    height: 132px !important;
-    border-width: 5px !important;
-  }
-
-  .profile-name {
-    font-size: 27px !important;
-  }
-
-  .profile-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-  }
-
-  .profile-actions button {
-    width: 100% !important;
-    min-width: 0 !important;
-    padding: 10px 7px !important;
-  }
-
-  .profile-stats .stat {
-    padding: 12px 5px !important;
-  }
-
-  .profile-stats .stat strong {
-    font-size: 18px !important;
-  }
-
-  .profile-tabs button {
-    min-width: 82px !important;
-    padding: 14px 13px !important;
-  }
-
-  .profile-content {
-    padding: 12px 7px 35px !important;
-  }
-}
-
-
-/* =========================================================
-   BENEDICT PROFILE — FINAL LUXURY POLISH
-   Visual-only. Existing profile JavaScript preserved.
-========================================================= */
-
-.profile-page {
-  width: 100%;
-  max-width: 960px !important;
-  margin: 0 auto !important;
-}
-
-/* HEADER */
-.luxury-header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 100 !important;
-  backdrop-filter: blur(18px);
-}
-
-/* COVER */
-.profile-cover {
-  position: relative !important;
-  overflow: visible !important;
-}
-
-.profile-cover.has-cover {
-  background-size: cover !important;
-  background-position: center !important;
-}
-
-.cover-overlay {
-  position: absolute !important;
-  right: 18px !important;
-  bottom: 18px !important;
-  z-index: 5 !important;
-}
-
-/* AVATAR */
-.profile-avatar-wrap {
-  position: relative !important;
-  z-index: 10 !important;
-  flex-shrink: 0 !important;
-}
-
-.profile-picture-button {
-  position: absolute !important;
-  right: 7px !important;
-  bottom: 7px !important;
-  width: 38px !important;
-  height: 38px !important;
-  border-radius: 50% !important;
-  border: 2px solid #0b0b0b !important;
-  background: #d4af37 !important;
-  color: #080808 !important;
-  cursor: pointer !important;
-  font-size: 16px !important;
-  box-shadow: 0 5px 18px rgba(0,0,0,.55) !important;
-  z-index: 20 !important;
-}
-
-/* IDENTITY */
-.profile-identity {
-  text-align: left !important;
-}
-
-.profile-name {
-  margin-bottom: 3px !important;
-}
-
-.profile-username {
-  margin-bottom: 10px !important;
-}
-
-.profile-bio {
-  margin: 8px 0 12px !important;
-}
-
-.profile-details {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 8px 14px !important;
-  align-items: center !important;
-}
-
-/* ACTIONS */
-.profile-actions {
-  align-items: center !important;
-}
-
-.profile-actions button,
-.profile-friend-actions button {
-  cursor: pointer !important;
-}
-
-.profile-friend-actions {
-  display: flex !important;
-  gap: 8px !important;
-  flex-wrap: wrap !important;
-}
-
-.profile-friend-actions button {
-  flex: 1 1 auto !important;
-}
-
-/* STATS */
-.profile-stats {
-  overflow: hidden !important;
-  border-radius: 12px !important;
-}
-
-.profile-stats .stat {
-  transition: background .2s ease !important;
-}
-
-.profile-stats .stat:hover {
-  background: rgba(212,175,55,.045) !important;
-}
-
-.profile-stats .stat strong {
-  display: block !important;
-  margin-bottom: 3px !important;
-}
-
-/* TABS */
-.profile-tabs {
-  display: flex !important;
-  justify-content: center !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-}
-
-.profile-tabs::-webkit-scrollbar {
-  display: none !important;
-}
-
-.profile-tabs button {
-  flex: 1 1 0 !important;
-  max-width: 180px !important;
-  border: 0 !important;
-  border-bottom: 2px solid transparent !important;
-  background: transparent !important;
-  cursor: pointer !important;
-}
-
-/* POSTS */
-#profilePosts {
-  display: grid !important;
-  gap: 14px !important;
-}
-
-.profile-post {
-  padding: 18px !important;
-  overflow: hidden !important;
-}
-
-.profile-post p {
-  margin: 0 0 12px !important;
-  line-height: 1.6 !important;
-}
-
-.profile-post img {
-  display: block !important;
-  width: 100% !important;
-  max-height: 560px !important;
-  object-fit: cover !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(212,175,55,.16) !important;
-}
-
-/* EMPTY / LOADING TEXT */
-#profilePosts > p,
-#profilePhotos > p {
-  padding: 22px !important;
-  text-align: center !important;
-  color: #888 !important;
-}
-
-/* MOBILE */
-@media (max-width: 600px) {
-
-  .profile-page {
-    padding-bottom: 82px !important;
-  }
-
-  .cover-overlay {
-    right: 10px !important;
-    bottom: 10px !important;
-  }
-
-  .cover-change-btn {
-    padding: 8px 11px !important;
-    font-size: 12px !important;
-  }
-
-  .profile-avatar-wrap {
-    margin-left: 2px !important;
-  }
-
-  .profile-identity {
-    margin-top: 12px !important;
-  }
-
-  .profile-details {
-    gap: 6px 10px !important;
-    font-size: 12px !important;
-  }
-
-  .profile-actions {
-    gap: 8px !important;
-  }
-
-  .profile-actions button {
-    min-height: 42px !important;
-    font-size: 13px !important;
-  }
-
-  .profile-stats {
-    margin-top: 18px !important;
-  }
-
-  .profile-tabs button {
-    min-width: 0 !important;
-    padding: 13px 8px !important;
-    font-size: 13px !important;
-  }
-
-  .profile-section {
-    border-radius: 13px !important;
-  }
-
-  .profile-post {
-    border-radius: 13px !important;
-    padding: 15px !important;
-  }
-}
-
-
-/* =========================================================
-   BENEDICT — PROFILE HEADER FINAL POLISH
-========================================================= */
-
-.profile-main {
-  position: relative !important;
-}
-
-.profile-avatar-wrap {
-  margin-left: 0 !important;
-}
-
-.profile-avatar {
-  object-fit: cover !important;
-  display: block !important;
-}
-
-.profile-avatar-placeholder {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: linear-gradient(145deg,#1c1c1c,#080808) !important;
-  color: #d4af37 !important;
-  font-size: 42px !important;
-}
-
-.profile-name {
-  line-height: 1.08 !important;
-}
-
-.profile-username {
-  letter-spacing: .2px !important;
-}
-
-.profile-details span,
-.profile-details a {
-  display: inline-flex !important;
-  align-items: center !important;
-  min-height: 24px !important;
-}
-
-/* PROFILE ACTION BUTTONS */
-.profile-actions {
-  display: flex !important;
-  flex-wrap: wrap !important;
-}
-
-.profile-actions > button {
-  flex: 1 1 180px !important;
-}
-
-.profile-actions #editProfileButton {
-  order: 1 !important;
-}
-
-.profile-actions > button:not(#editProfileButton) {
-  order: 2 !important;
-}
-
-#profileFollowActions {
-  display: flex !important;
-  flex: 1 1 180px !important;
-  gap: 8px !important;
-}
-
-#profileFollowActions .profile-friend-actions {
-  width: 100% !important;
-}
-
-#profileFollowActions .profile-friend-actions button {
-  min-width: 0 !important;
-}
-
-/* COVER VISIBILITY */
-.profile-cover::before {
-  content: "" !important;
-  position: absolute !important;
-  inset: 0 !important;
-  background: linear-gradient(
-    to bottom,
-    rgba(0,0,0,.05),
-    rgba(0,0,0,.18)
-  ) !important;
-  pointer-events: none !important;
-  border-radius: inherit !important;
-}
-
-/* KEEP COVER CONTROLS ABOVE OVERLAY */
-.profile-cover .cover-overlay {
-  z-index: 8 !important;
-}
-
-/* MOBILE HEADER */
-@media (max-width:600px) {
-
-  .profile-cover {
-    height: 220px !important;
-  }
-
-  .profile-main {
-    padding-left: 14px !important;
-    padding-right: 14px !important;
-  }
-
-  .profile-avatar-wrap {
-    margin-top: -66px !important;
-  }
-
-  .profile-name {
-    font-size: 28px !important;
-  }
-
-  .profile-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-  }
-
-  .profile-actions > button,
-  #profileFollowActions {
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  #profileFollowActions {
-    display: flex !important;
-  }
-
-  .profile-actions button {
-    font-size: 13px !important;
-  }
-}
-
-
-/* =========================================================
-   BENEDICT — PROFILE POSTS PREMIUM POLISH
-========================================================= */
-
-#postsTab,
-#photosTab {
-  width: 100%;
-}
-
-.profile-section {
-  overflow: hidden !important;
-}
-
-.profile-section > h2 {
-  margin: 0 !important;
-  padding: 18px 18px 14px !important;
-  font-size: 18px !important;
-  font-weight: 800 !important;
-  letter-spacing: .2px !important;
-  border-bottom: 1px solid rgba(212,175,55,.14) !important;
-}
-
-#profilePosts {
-  padding: 14px !important;
-}
-
-.profile-post {
-  position: relative !important;
-  padding: 18px !important;
-  margin: 0 !important;
-  border-radius: 16px !important;
-  background:
-    linear-gradient(155deg,#1b1b1b,#101010) !important;
-  border: 1px solid rgba(212,175,55,.18) !important;
-  box-shadow:
-    0 10px 30px rgba(0,0,0,.30) !important;
-  transition:
-    transform .18s ease,
-    border-color .18s ease,
-    box-shadow .18s ease !important;
-}
-
-.profile-post:hover {
-  transform: translateY(-1px) !important;
-  border-color: rgba(212,175,55,.32) !important;
-  box-shadow:
-    0 14px 35px rgba(0,0,0,.40) !important;
-}
-
-.profile-post p {
-  font-size: 15px !important;
-  color: #e6e6e6 !important;
-  line-height: 1.65 !important;
-  white-space: pre-wrap !important;
-  word-break: break-word !important;
-}
-
-.profile-post img {
-  margin-top: 12px !important;
-  width: 100% !important;
-  max-height: 600px !important;
-  object-fit: cover !important;
-  border-radius: 13px !important;
-  background: #080808 !important;
-}
-
-/* PHOTO TAB */
-#photosTab .profile-section {
-  min-height: 180px;
-}
-
-#profilePhotos {
-  padding: 16px !important;
-}
-
-/* MOBILE */
-@media (max-width:600px) {
-
-  .profile-section > h2 {
-    padding: 15px 14px 12px !important;
-    font-size: 17px !important;
-  }
-
-  #profilePosts {
-    padding: 10px !important;
-    gap: 10px !important;
-  }
-
-  .profile-post {
-    padding: 15px !important;
-    border-radius: 13px !important;
-  }
-
-  .profile-post p {
-    font-size: 14px !important;
-  }
-
-  .profile-post img {
-    max-height: 500px !important;
-    border-radius: 11px !important;
-  }
-}
-
-
-/* =========================================================
-   BENEDICT — PROFILE ACTION BUTTON ALIGNMENT FIX
-========================================================= */
-
-.profile-actions {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 10px !important;
-  align-items: stretch !important;
-}
-
-.profile-actions > button {
-  width: 100% !important;
-  min-width: 0 !important;
-  flex: none !important;
-}
-
-#profileFollowActions {
-  display: flex !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  flex: none !important;
-}
-
-#profileFollowActions .profile-friend-actions {
-  width: 100% !important;
-  display: flex !important;
-  gap: 8px !important;
-}
-
-#profileFollowActions button {
-  flex: 1 !important;
-  min-width: 0 !important;
-}
-
-/* MOBILE */
-@media (max-width:600px) {
-
-  .profile-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-  }
-
-  .profile-actions > button {
-    width: 100% !important;
-    min-width: 0 !important;
-  }
-
-  #profileFollowActions {
-    width: 100% !important;
-  }
-}
-
-
-/* =========================================================
-   BENEDICT — FINAL EDIT / FRIENDS BUTTON POSITION
-========================================================= */
-
-.profile-actions {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr !important;
-  gap: 10px !important;
-  width: 100% !important;
-}
-
-.profile-actions #editProfileButton {
-  grid-column: 1 !important;
-  grid-row: 1 !important;
-  width: 100% !important;
-}
-
-.profile-actions > button:not(#editProfileButton) {
-  grid-column: 2 !important;
-  grid-row: 1 !important;
-  width: 100% !important;
-}
-
-.profile-actions #profileFollowActions {
-  grid-column: 1 / -1 !important;
-  grid-row: 2 !important;
-  width: 100% !important;
-}
-
-/* MOBILE */
-@media (max-width:600px) {
-
-  .profile-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-  }
-
-  .profile-actions #editProfileButton {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-  }
-
-  .profile-actions > button:not(#editProfileButton) {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-  }
-
-  .profile-actions #profileFollowActions {
-    grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
-  }
-}
-
-
-/* BENEDICT PROFILE DETAILS VERTICAL LIST FIX */
-.profile-details {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 12px !important;
-  width: 100%;
-  margin-top: 18px;
-}
-
-.profile-details span,
-.profile-details a {
-  display: block;
-  width: 100%;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.profile-details strong {
-  color: #d4af37;
-}
-
-
-/* BENEDICT profile actions: separate Follow and friend/message controls */
-#profileActions #profilePrimaryActions {
-  grid-column: 1 / -1 !important;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-  gap: 10px !important;
-  width: 100% !important;
-}
-#profileActions #profileFriendActions,
-#profileActions #profileFriendActions .profile-friend-actions {
-  display: flex !important;
-  width: 100% !important;
-  min-width: 0 !important;
-}
-#profileActions #profileFriendActions button,
-#profileActions #profileMessageButton,
-#profileActions #profileFollowActions button {
-  box-sizing: border-box !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 50px !important;
-  padding: 10px 6px !important;
-  border: 1px solid #d4af37 !important;
-  border-radius: 12px !important;
-  font-size: 14px !important;
-  font-weight: 700 !important;
-}
-#profileActions #profileFriendActions button {
-  background: linear-gradient(135deg,#d4af37,#a67c16) !important;
-  color: #080808 !important;
-}
-#profileActions #profileMessageButton {
-  background: #191919 !important;
-  color: #f5d76e !important;
-}
-#profileActions #profileFollowActions {
-  grid-column: 1 / -1 !important;
-  width: 100% !important;
-}
-
-</style>
 
 <script src="/splash.js"></script>
 
 
-<style>
-.profile-post-actions {
-  display: flex;
-  gap: 10px;
-  padding: 12px 0;
-  border-top: 1px solid rgba(212,175,55,.25);
-  border-bottom: 1px solid rgba(212,175,55,.25);
-}
-.profile-post-actions button,
-.profile-post-comment-box button {
-  background: #171717;
-  color: #d4af37;
-  border: 1px solid #8f7428;
-  border-radius: 8px;
-  padding: 9px 14px;
-}
-.profile-post-comments {
-  padding: 8px 0;
-  overflow-wrap: anywhere;
-}
-.profile-post-comment-box {
-  display: flex;
-  gap: 8px;
-  padding-bottom: 12px;
-}
-.profile-post-comment-box input {
-  flex: 1;
-  min-width: 0;
-  background: #171717;
-  color: #fff;
-  border: 1px solid #8f7428;
-  border-radius: 8px;
-  padding: 10px;
-}
-</style>
 
+
+  <script src="/level-badges.js"></script>
+  <script src="/mobile-foundation.js" defer></script>
+
+
+
+<link rel="stylesheet" href="/profile.css?v=1">
 </head>
 
 <body>
@@ -1838,6 +66,21 @@ body {
       accept="image/*"
       style="display:none"
       onchange="uploadCoverPhoto()">
+
+    <button type="button" class="cover-reposition-btn"
+      id="coverRepositionButton"
+      style="display:none"
+      onclick="beginCoverReposition()">
+      ↔ Reposition
+    </button>
+
+  </div>
+
+  <div class="cover-position-controls" id="coverPositionControls"
+    style="display:none">
+    <span>Drag the cover to adjust its framing</span>
+    <button type="button" onclick="saveCoverReposition()">Save</button>
+    <button type="button" onclick="cancelCoverReposition()">Cancel</button>
   </div>
 
 </section>
@@ -1845,50 +88,40 @@ body {
 
   <!-- PROFILE IDENTITY -->
 
-  <section class="profile-main">
+  <section class="profile-main bp-profile-main">
 
-    <div class="profile-avatar-wrap" id="profileAvatar">
+    <div class="bp-profile-intro">
 
-  <img class="profile-avatar" id="profileAvatarImage" alt="" style="display:none">
+      <div class="profile-avatar-wrap" id="profileAvatar">
+        <img class="profile-avatar" id="profileAvatarImage" alt="" style="display:none">
+        <div class="profile-avatar profile-avatar-placeholder" id="profileAvatarPlaceholder">👤</div>
 
-  <div class="profile-avatar profile-avatar-placeholder" id="profileAvatarPlaceholder">
-    👤
-  </div>
+        <button class="profile-picture-button"
+          type="button"
+          aria-label="Change profile picture"
+          onclick="document.getElementById('profilePictureDirect').click()">🖼️</button>
 
-  <button
-    class="profile-picture-button"
-    onclick="document.getElementById('profilePictureDirect').click()">
-    🖼️
-  </button>
+        <input type="file" id="profilePictureDirect" accept="image/*"
+          style="display:none" onchange="uploadProfilePictureDirect()">
+      </div>
 
-  <input
-    type="file"
-    id="profilePictureDirect"
-    accept="image/*"
-    style="display:none"
-    onchange="uploadProfilePictureDirect()">
+      <div class="bp-profile-identity" id="profileIdentity"></div>
 
-</div>
+    </div>
 
-    <div id="profileIdentity"></div>
+    <div class="bp-profile-stats" id="profileStats"></div>
 
+    <div class="profile-actions bp-profile-actions" id="profileActions">
 
-
-
-    
-    <div id="profileStats"></div>
-
-<div class="profile-actions" id="profileActions">
-
-      <button id="editProfileButton"
-        onclick="window.location.href='/edit-profile.html'">
-        ✏️ Edit Profile
-      </button>
-
-      <button id="profileFriendsPageButton"
-        onclick="window.location.href='/friends.html'">
-        👥 Friends
-      </button>
+      <div id="profileOwnerActionRow" class="profile-owner-action-row">
+        <button id="editProfileButton"
+          onclick="window.location.href='/edit-profile.html'">✏️ Edit Profile</button>
+        <button type="button" id="profileShareButton"
+          onclick="shareBenedictProfile()">↗ Share Profile</button>
+        <button type="button" id="profileSettingsButton"
+          aria-label="Account Settings" title="Account Settings"
+          onclick="window.location.href='/settings.html'">⚙</button>
+      </div>
 
       <div id="profilePrimaryActions" class="profile-primary-actions">
         <div id="profileFriendActions"></div>
@@ -1903,30 +136,21 @@ body {
 
     </div>
 
-
-
   </section>
 
 
   <!-- TABS -->
 
-  <nav class="profile-tabs">
+  <nav class="profile-tabs bp-profile-tabs" aria-label="Profile content">
 
-    <button class="active" onclick="showProfileTab('posts', this)">
-      Posts
-    </button>
+    <button type="button" class="active"
+      onclick="showProfileTab('posts', this)">Posts</button>
 
-    <button onclick="window.location.href='/about.html'">
-      About
-    </button>
+    <button type="button"
+      onclick="showProfileTab('photos', this)">Media</button>
 
-    <button onclick="window.location.href='/friends.html'">
-      Friends
-    </button>
-
-    <button onclick="showProfileTab('photos', this)">
-      Photos
-    </button>
+    <button type="button"
+      onclick="showProfileTab('tagged', this)">Tagged</button>
 
   </nav>
 
@@ -1966,6 +190,14 @@ body {
 
     </div>
 
+    <div id="reelsTab" style="display:none;">
+      <section class="profile-section">
+        <h2>Reels</h2>
+        <div id="profileReels">
+          <p>Open this tab to load Reels.</p>
+        </div>
+      </section>
+    </div>
 
   </section>
 
@@ -1988,21 +220,93 @@ function logoutProfile() {
 }
 
 
+let activeProfileUserId = "";
+let profileViewerUserId = "";
+let activeProfileConnectionsTab = "followers";
+let profileConnectionsSearch = "";
+let activeProfileConnections = { followers: [], following: [] };
+
+async function loadProfileReels() {
+  const container = document.getElementById("profileReels");
+  if (!container || !activeProfileUserId) return;
+
+  const token = getToken();
+  container.innerHTML = "<p>Loading Reels...</p>";
+
+  try {
+    const response = await fetch(
+      "/api/reels/user/" + encodeURIComponent(activeProfileUserId),
+      { headers: { Authorization: "Bearer " + token } }
+    );
+    const reels = await response.json();
+
+    if (!response.ok) {
+      throw new Error(reels.message || "Unable to load Reels.");
+    }
+
+    if (!Array.isArray(reels) || reels.length === 0) {
+      container.innerHTML = "<p>No Reels available yet.</p>";
+      return;
+    }
+
+    container.innerHTML = reels.map(reel => {
+      const id = String(reel._id || "");
+      const video = escapeHtml(reel.video || "");
+      const caption = escapeHtml(reel.caption || "");
+      const link = "/reels.html?reel=" + encodeURIComponent(id);
+
+      return '<a class="benedict-profile-reel" href="' +
+        link + '" aria-label="Watch Reel">' +
+        '<video src="' + video +
+        '" muted playsinline preload="metadata"></video>' +
+        '<span class="benedict-profile-reel-play">▶</span>' +
+        '<span class="benedict-profile-reel-caption">' +
+        caption + '</span></a>';
+    }).join("");
+
+  } catch (error) {
+    console.error("Profile Reels error:", error);
+    container.innerHTML = "<p>Unable to load Reels. Please try again.</p>";
+  }
+}
+
 function showProfileTab(tab, button) {
 
-  document.getElementById("postsTab").style.display =
-    tab === "posts" ? "block" : "none";
+  const panels = {
+    posts: document.getElementById("postsTab"),
+    photos: document.getElementById("photosTab"),
+    reels: document.getElementById("reelsTab")
+  };
 
-  document.getElementById("photosTab").style.display =
-    tab === "photos" ? "block" : "none";
+  let taggedPanel = document.getElementById("taggedTab");
+
+  if (!taggedPanel) {
+    taggedPanel = document.createElement("div");
+    taggedPanel.id = "taggedTab";
+    taggedPanel.style.display = "none";
+    taggedPanel.innerHTML = `
+      <section class="profile-section">
+        <div class="bp-profile-empty">
+          <span>Tagged posts</span>
+          <p>Posts you're tagged in will appear here.</p>
+        </div>
+      </section>
+    `;
+    document.querySelector(".profile-content")?.appendChild(taggedPanel);
+  }
+
+  panels.tagged = taggedPanel;
+
+  Object.entries(panels).forEach(([name, panel]) => {
+    if (panel) panel.style.display = tab === name ? "block" : "none";
+  });
+
+  if (tab === "reels") loadProfileReels();
 
   document.querySelectorAll(".profile-tabs button")
     .forEach(btn => btn.classList.remove("active"));
 
-  if (button) {
-    button.classList.add("active");
-  }
-
+  if (button) button.classList.add("active");
 }
 
 
@@ -2028,26 +332,185 @@ function getSafeProfileUrl(value) {
   }
 }
 
-function setCoverPhoto(path) {
+let viewerAvatarUrl = null;
+let viewerCoverUrl = null;
 
+let coverPosX = 50;
+let coverPosY = 50;
+let savedCoverPosX = 50;
+let savedCoverPosY = 50;
+let coverDragActive = false;
+let coverDragStart = null;
+let coverDragListenersReady = false;
+let coverImageWidth = 0;
+let coverImageHeight = 0;
+
+function applyCoverPosition() {
   const cover = document.getElementById("profileCover");
+  if (!cover) return;
 
+  cover.style.setProperty(
+    "background-position",
+    `${coverPosX}% ${coverPosY}%`,
+    "important"
+  );
+}
+
+function setCoverPhoto(path, posX = 50, posY = 50) {
+  const cover = document.getElementById("profileCover");
   const safePath = getSafeProfileUrl(path);
+
+  viewerCoverUrl = safePath || null;
+  coverPosX = Math.max(0, Math.min(100, Number(posX) || 0));
+  coverPosY = Math.max(0, Math.min(100, Number(posY) || 0));
+  savedCoverPosX = coverPosX;
+  savedCoverPosY = coverPosY;
+
   if (!cover || !safePath) return;
 
   const coverUrl = new URL(safePath);
   coverUrl.searchParams.set("_t", Date.now());
+
+  coverImageWidth = 0;
+  coverImageHeight = 0;
+  const coverMeasureImage = new Image();
+  coverMeasureImage.onload = () => {
+    coverImageWidth = coverMeasureImage.naturalWidth;
+    coverImageHeight = coverMeasureImage.naturalHeight;
+  };
+  coverMeasureImage.src = coverUrl.href;
+  if (coverMeasureImage.complete && coverMeasureImage.naturalWidth) {
+    coverImageWidth = coverMeasureImage.naturalWidth;
+    coverImageHeight = coverMeasureImage.naturalHeight;
+  }
 
   cover.style.setProperty(
     "background-image",
     `url("${coverUrl.href}")`,
     "important"
   );
-
+  cover.style.backgroundSize = "cover";
+  applyCoverPosition();
   cover.classList.add("has-cover");
 
+  const repositionButton = document.getElementById("coverRepositionButton");
+  if (repositionButton && window.__isOwnProfile) {
+    repositionButton.style.display = "inline-flex";
+  }
 }
 
+function beginCoverReposition() {
+  const cover = document.getElementById("profileCover");
+  const controls = document.getElementById("coverPositionControls");
+  if (!cover || !viewerCoverUrl || !window.__isOwnProfile) return;
+
+  coverDragActive = true;
+  coverDragStart = null;
+  controls.style.display = "flex";
+  cover.classList.add("cover-reposition-active");
+
+  if (coverDragListenersReady) return;
+  coverDragListenersReady = true;
+
+  cover.addEventListener("pointerdown", event => {
+    if (!coverDragActive || event.target.closest("button, input")) return;
+    cover.setPointerCapture?.(event.pointerId);
+    coverDragStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      posX: coverPosX,
+      posY: coverPosY
+    };
+    event.preventDefault();
+  });
+
+  cover.addEventListener("pointermove", event => {
+    if (!coverDragActive || !coverDragStart ||
+        event.pointerId !== coverDragStart.pointerId) return;
+
+    const rect = cover.getBoundingClientRect();
+    if (!rect.width || !rect.height || !coverImageWidth || !coverImageHeight) return;
+
+    const scale = Math.max(
+      rect.width / coverImageWidth,
+      rect.height / coverImageHeight
+    );
+    const overflowX = Math.max(0, coverImageWidth * scale - rect.width);
+    const overflowY = Math.max(0, coverImageHeight * scale - rect.height);
+
+    if (overflowX > 0) {
+      coverPosX = Math.max(0, Math.min(100,
+        coverDragStart.posX -
+        ((event.clientX - coverDragStart.x) / overflowX) * 100
+      ));
+    }
+    if (overflowY > 0) {
+      coverPosY = Math.max(0, Math.min(100,
+        coverDragStart.posY -
+        ((event.clientY - coverDragStart.y) / overflowY) * 100
+      ));
+    }
+
+    applyCoverPosition();
+  });
+
+  const endDrag = event => {
+    if (coverDragStart &&
+        event.pointerId === coverDragStart.pointerId) {
+      coverDragStart = null;
+    }
+  };
+
+  cover.addEventListener("pointerup", endDrag);
+  cover.addEventListener("pointercancel", endDrag);
+}
+
+function finishCoverReposition() {
+  const cover = document.getElementById("profileCover");
+  const controls = document.getElementById("coverPositionControls");
+  coverDragActive = false;
+  coverDragStart = null;
+  if (controls) controls.style.display = "none";
+  if (cover) cover.classList.remove("cover-reposition-active");
+}
+
+async function saveCoverReposition() {
+  try {
+    const res = await fetch("/api/profile/cover-position", {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + getToken()
+      },
+      body: JSON.stringify({
+        coverPosX,
+        coverPosY
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Unable to save cover position");
+    }
+
+    savedCoverPosX = data.coverPosX;
+    savedCoverPosY = data.coverPosY;
+    coverPosX = savedCoverPosX;
+    coverPosY = savedCoverPosY;
+    applyCoverPosition();
+    finishCoverReposition();
+  } catch (error) {
+    alert(error.message || "Unable to save cover position");
+  }
+}
+
+function cancelCoverReposition() {
+  coverPosX = savedCoverPosX;
+  coverPosY = savedCoverPosY;
+  applyCoverPosition();
+  finishCoverReposition();
+}
 
 function setProfileAvatar(path) {
 
@@ -2057,6 +520,7 @@ function setProfileAvatar(path) {
   if (!img || !placeholder) return;
 
   const safePath = getSafeProfileUrl(path);
+  viewerAvatarUrl = safePath || null;
 
   if (safePath) {
     const avatarUrl = new URL(safePath);
@@ -2073,6 +537,25 @@ function setProfileAvatar(path) {
 }
 
 
+async function shareBenedictProfile() {
+  const url = window.location.href;
+  const title = document.querySelector(".profile-name")?.textContent?.trim() || "BENEDICT Profile";
+  try {
+    if (navigator.share) {
+      await navigator.share({ title, url });
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      alert("Profile link copied.");
+    } else {
+      window.prompt("Copy your profile link:", url);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      window.prompt("Copy your profile link:", url);
+    }
+  }
+}
+
 function loadProfilePage() {
 
   const token = getToken();
@@ -2083,11 +566,13 @@ function loadProfilePage() {
   }
 
   const payload = JSON.parse(atob(token.split(".")[1]));
+  profileViewerUserId = String(payload.id || "");
 
   const params = new URLSearchParams(window.location.search);
   const requestedUserId = params.get("id");
 
   const profileUserId = requestedUserId || payload.id;
+  activeProfileUserId = profileUserId;
 
   if (!/^[a-f\d]{24}$/i.test(String(profileUserId || ""))) {
     window.location.href = "/";
@@ -2108,15 +593,21 @@ function loadProfilePage() {
       }
 
       const user = data.user;
+      activeProfileConnections = {
+        followers: Array.isArray(user.followers) ? user.followers : [],
+        following: Array.isArray(user.following) ? user.following : []
+      };
       const isPrivate = data.isPrivate === true;
+      window.__profileIsPrivate = isPrivate;
 
       /* COVER PHOTO */
 
       const cover = document.getElementById("profileCover");
 
       if (user.coverPhoto && !isPrivate) {
-        setCoverPhoto(user.coverPhoto);
+        setCoverPhoto(user.coverPhoto, user.coverPosX ?? 50, user.coverPosY ?? 50);
       } else {
+        viewerCoverUrl = null;
         cover.style.removeProperty("background-image");
         cover.classList.remove("has-cover");
       }
@@ -2134,9 +625,17 @@ function loadProfilePage() {
 
         <div class="profile-identity">
 
-          <h1 class="profile-name">
-            ${escapeHtml(user.fullName || user.username || '')}
+          <h1 class="profile-name${user.isFounder === true ? ' founder-elite-name' : ''}">
+            ${escapeHtml(user.fullName || user.username || '')}${user.isVerified === true ? ` <span class="benedict-verified-check ${user.verificationType === 'founder' ? 'founder-verified-check' : ''}" title="${user.verificationType === 'founder' ? 'BENEDICT Founder Verified' : 'BENEDICT Verified Member'}" aria-label="Verified">✔</span>` : ''}
           </h1>
+          <div class="profile-badges">
+            ${user.isFounder === true && user.founderBadge === 'founder_elite'
+              ? '<span class="founder-elite-badge" title="BENEDICT Founder Elite">✦ FOUNDER ELITE</span>'
+              : ''}
+            ${String(profileUserId) === String(payload.id)
+              ? `<button type="button" class="profile-level-badge-link" onclick="window.location.href='/levels.html'" aria-label="Open your Levels and Achievements" title="View your Levels & Achievements">${window.BenedictLevelBadge(user.level)}</button>`
+              : window.BenedictLevelBadge(user.level)}
+          </div>
 
           <div class="profile-username">
             @${escapeHtml(user.username || '')}
@@ -2145,6 +644,19 @@ function loadProfilePage() {
           ${
             user.bio && !isPrivate
             ? `<div class="profile-bio">${escapeHtml(user.bio)}</div>`
+            : ""
+          }
+
+          ${
+            !isPrivate && Array.isArray(user.earnedAchievements) && user.earnedAchievements.length
+            ? `<div class="profile-achievements" aria-label="Earned achievements">
+                ${user.earnedAchievements.map(item => `
+                  <span class="profile-achievement" title="${escapeHtml(item.title || '')}">
+                    <span class="profile-achievement-icon">${escapeHtml(item.icon || '')}</span>
+                    <span class="profile-achievement-title">${escapeHtml(item.title || '')}</span>
+                  </span>
+                `).join("")}
+              </div>`
             : ""
           }
 
@@ -2159,12 +671,35 @@ function loadProfilePage() {
 
       const isOwnProfile =
         String(profileUserId) === String(payload.id);
+      window.__isOwnProfile = isOwnProfile;
+      window.__profileName = user.fullName || user.username || "";
+
+      const ownerActionRow = document.getElementById("profileOwnerActionRow");
+      if (ownerActionRow) ownerActionRow.style.display = isOwnProfile ? "flex" : "none";
 
       const editButton =
         document.getElementById("editProfileButton");
 
       const followActions =
         document.getElementById("profileFollowActions");
+
+      const coverEdit = document.querySelector(".cover-change-btn");
+      const coverReposition = document.getElementById("coverRepositionButton");
+      const avatarEdit = document.querySelector(".profile-picture-button");
+      const shareButton = document.getElementById("profileShareButton");
+      const settingsButton = document.getElementById("profileSettingsButton");
+      const messageButton = document.getElementById("profileMessageButton");
+
+      [coverEdit, avatarEdit].forEach(button => {
+        if (button) button.style.display = isOwnProfile ? "" : "none";
+      });
+      if (coverReposition) {
+        coverReposition.style.display =
+          isOwnProfile && viewerCoverUrl ? "inline-flex" : "none";
+      }
+      if (shareButton) shareButton.style.display = isOwnProfile ? "" : "none";
+      if (settingsButton) settingsButton.style.display = isOwnProfile ? "" : "none";
+      if (messageButton && isOwnProfile) messageButton.style.display = "none";
 
       if (isOwnProfile) {
 
@@ -2175,7 +710,8 @@ function loadProfilePage() {
       } else {
 
         editButton.style.display = "none";
-        document.getElementById("profileFriendsPageButton").style.display = "none";
+        const friendsPageButton = document.getElementById("profileFriendsPageButton");
+        if (friendsPageButton) friendsPageButton.style.display = "none";
 
         const isFollowing =
           Array.isArray(user.followers) &&
@@ -2200,6 +736,170 @@ function loadProfilePage() {
             </button>
           `;
 
+      }
+
+      /* PROFILE BLOCK / UNBLOCK */
+      if (!isOwnProfile) {
+        followActions.insertAdjacentHTML(
+          "beforeend",
+          `<button type="button" id="profileBlockButton"
+            onclick="window.toggleProfileBlock('${profileUserId}', this)">
+            Block
+          </button>`
+        );
+
+        followActions.insertAdjacentHTML(
+          "beforeend",
+          `<button type="button" id="profileReportButton"
+            onclick="window.reportProfileAccount('${profileUserId}')">
+            Report
+          </button>`
+        );
+
+        const blockControl = document.getElementById("profileBlockButton");
+        const reportControl = document.getElementById("profileReportButton");
+        if (blockControl && reportControl) {
+          const overflow = document.createElement("details");
+          overflow.className = "profile-overflow-menu";
+          overflow.innerHTML = "<summary aria-label='More profile actions'>•••</summary>";
+          overflow.append(blockControl, reportControl);
+          followActions.appendChild(overflow);
+        }
+
+        window.reportProfileAccount = async function(userId) {
+          const token = getToken();
+
+          if (!token) {
+            alert("Please log in to report an account.");
+            return;
+          }
+
+          const reasons = [
+            ["spam", "Spam"],
+            ["harassment", "Harassment or bullying"],
+            ["hate_speech", "Hate speech"],
+            ["violence", "Violence"],
+            ["nudity", "Nudity or sexual content"],
+            ["impersonation", "Impersonation"],
+            ["scam", "Scam or fraud"],
+            ["other", "Other"]
+          ];
+
+          const menu = reasons.map(
+            (item, index) => (index + 1) + ". " + item[1]
+          ).join("\\n");
+
+          const choice = prompt(
+            "Report this account to BENEDICT administrators.\\n\\n" +
+            menu +
+            "\\n\\nEnter a number from 1 to " + reasons.length + ":"
+          );
+
+          if (choice === null) return;
+
+          const index = Number(choice) - 1;
+          if (!Number.isInteger(index) || index < 0 || index >= reasons.length) {
+            alert("Please enter a valid report reason number.");
+            return;
+          }
+
+          const details = prompt(
+            "Optional: add details about this report (maximum 1000 characters)."
+          );
+
+          if (details === null) return;
+
+          if (details.trim().length > 1000) {
+            alert("Report details must be 1000 characters or fewer.");
+            return;
+          }
+
+          try {
+            const response = await fetch("/api/reports", {
+              method: "POST",
+              headers: {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                targetType: "user",
+                targetId: userId,
+                reason: reasons[index][0],
+                details: details.trim()
+              })
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+              throw new Error(data.message || "Unable to submit report.");
+            }
+
+            alert("Account report submitted for administrator review.");
+          } catch (error) {
+            alert(error.message || "Unable to submit report.");
+          }
+        };
+
+        window.toggleProfileBlock = async function(userId, button) {
+          const blocking = button.dataset.blocked !== "true";
+
+          button.disabled = true;
+
+          try {
+            const response = await fetch(
+              "/api/users/" + encodeURIComponent(userId) +
+              (blocking ? "/block" : "/unblock"),
+              {
+                method: "PUT",
+                headers: {
+                  "Authorization": "Bearer " + getToken()
+                }
+              }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+              throw new Error(result.message || "Unable to update block status");
+            }
+
+            window.location.reload();
+          } catch (error) {
+            alert(error.message);
+            button.disabled = false;
+          }
+        };
+
+        fetch("/api/users/" + encodeURIComponent(profileUserId) + "/block-status", {
+          headers: {
+            "Authorization": "Bearer " + getToken()
+          }
+        })
+        .then(res => res.json())
+        .then(data => {
+          const button = document.getElementById("profileBlockButton");
+          if (!button) return;
+
+          if (data.blockedByThem) {
+            button.textContent = "Unavailable";
+            button.disabled = true;
+            const followButton = followActions.querySelector("button");
+            if (followButton) followButton.style.display = "none";
+            friendActions.style.display = "none";
+            const messageButton = document.getElementById("profileMessageButton");
+            if (messageButton) messageButton.style.display = "none";
+          } else if (data.blockedByMe) {
+            button.textContent = "Unblock";
+            button.dataset.blocked = "true";
+            const followButton = followActions.querySelector("button");
+            if (followButton) followButton.style.display = "none";
+            friendActions.style.display = "none";
+            const messageButton = document.getElementById("profileMessageButton");
+            if (messageButton) messageButton.style.display = "none";
+          }
+        })
+        .catch(err => console.error("Profile block status error:", err));
       }
 
 
@@ -2283,6 +983,66 @@ function loadProfilePage() {
 
       }
 
+
+      /* BENEDICT PREMIUM VISITOR ACTION ROW V1 */
+      if (!isOwnProfile) {
+        const primaryActions = document.getElementById("profilePrimaryActions");
+        const statsContainer = document.getElementById("profileStats");
+        const moreMenu = followActions.querySelector(".profile-overflow-menu");
+        const friendActionsForMenu = document.getElementById("profileFriendActions");
+
+        if (moreMenu) {
+          const summary = moreMenu.querySelector("summary");
+          const blockButton = moreMenu.querySelector("#profileBlockButton");
+          const reportButton = moreMenu.querySelector("#profileReportButton");
+
+          const sheet = document.createElement("div");
+          sheet.className = "profile-overflow-sheet";
+
+          const shareButtonForVisitor = document.createElement("button");
+          shareButtonForVisitor.type = "button";
+          shareButtonForVisitor.className = "profile-more-action";
+          shareButtonForVisitor.textContent = "↗ Share Profile";
+          shareButtonForVisitor.onclick = () => shareBenedictProfile();
+          sheet.appendChild(shareButtonForVisitor);
+
+          if (blockButton) sheet.appendChild(blockButton);
+          if (reportButton) sheet.appendChild(reportButton);
+
+          if (friendActionsForMenu) {
+            const section = document.createElement("div");
+            section.className = "profile-more-friend-actions";
+
+            const label = document.createElement("div");
+            label.className = "profile-more-label";
+            label.textContent = "Friend options";
+
+            section.append(label, friendActionsForMenu);
+            sheet.appendChild(section);
+          }
+
+          moreMenu.replaceChildren();
+          if (summary) moreMenu.appendChild(summary);
+          moreMenu.appendChild(sheet);
+        }
+
+        const visitorRow = document.createElement("div");
+        visitorRow.id = "profileVisitorActionRow";
+        visitorRow.className = "profile-visitor-action-row";
+
+        if (followActions) visitorRow.appendChild(followActions);
+        if (messageButton) visitorRow.appendChild(messageButton);
+        if (moreMenu) visitorRow.appendChild(moreMenu);
+
+        if (statsContainer && statsContainer.parentNode) {
+          statsContainer.insertAdjacentElement("afterend", visitorRow);
+        } else {
+          document.getElementById("profileActions")?.appendChild(visitorRow);
+        }
+
+        if (primaryActions) primaryActions.style.display = "none";
+      }
+
       /* Hide private information from unauthorized profile viewers */
       friendActions.style.display = isPrivate ? "none" : "";
       document.getElementById("profileStats").style.display = isPrivate ? "none" : "";
@@ -2291,16 +1051,26 @@ function loadProfilePage() {
       /* FOLLOWER COUNTS: stay beneath the bio, above the action buttons */
       document.getElementById("profileStats").innerHTML = `
         <div class="profile-stats">
-          <div class="stat">
+          <button type="button" class="stat profile-connection-stat" onclick="openProfileConnections('followers')">
             <strong>${user.followers ? user.followers.length : 0}</strong>
             <span>Followers</span>
-          </div>
-          <div class="stat">
+          </button>
+          <button type="button" class="stat profile-connection-stat" onclick="openProfileConnections('following')">
             <strong>${user.following ? user.following.length : 0}</strong>
             <span>Following</span>
-          </div>
+          </button>
         </div>
       `;
+
+      const statsRow = document.querySelector("#profileStats .profile-stats");
+      if (statsRow && !statsRow.querySelector(".profile-likes-stat")) {
+        statsRow.insertAdjacentHTML("beforeend", `
+          <div class="stat profile-likes-stat">
+            <strong id="profileTotalLikes">0</strong>
+            <span>Likes</span>
+          </div>
+        `);
+      }
 
       /* PERSONAL DETAILS: stay underneath the action buttons */
       document.getElementById("profileDetails").innerHTML = `
@@ -2388,6 +1158,26 @@ function loadProfilePage() {
 
       });
 
+
+      const totalLikes = myPosts.reduce((sum, post) => {
+        return sum + (Array.isArray(post.reactions) ? post.reactions.length : 0);
+      }, 0);
+      const likesValue = document.getElementById("profileTotalLikes");
+      if (likesValue) likesValue.textContent = totalLikes.toLocaleString();
+
+      const photoPosts = myPosts.filter(post => getSafeProfileUrl(post.image));
+      const photosContainer = document.getElementById("profilePhotos");
+      if (photosContainer) {
+        photosContainer.innerHTML = photoPosts.length
+          ? `<div class="premium-profile-media-grid">${
+              photoPosts.map(post => `
+                <a class="premium-profile-photo" href="${escapeHtml(getSafeProfileUrl(post.image))}" target="_blank" rel="noopener noreferrer">
+                  <img src="${escapeHtml(getSafeProfileUrl(post.image))}" alt="Profile photo" loading="lazy">
+                </a>
+              `).join("")
+            }</div>`
+          : "<p>No photos yet.</p>";
+      }
 
       document.getElementById("profilePosts").innerHTML =
 
@@ -2989,77 +1779,282 @@ async function followProfileUser(userId) {
 }
 
 
+
+
+function openProfileConnections(type) {
+  if (type !== "followers" && type !== "following") return;
+
+  activeProfileConnectionsTab = type;
+  profileConnectionsSearch = "";
+
+  const modal = document.getElementById("profileConnectionsModal");
+  const search = document.getElementById("profileConnectionsSearch");
+  if (!modal) return;
+
+  if (search) search.value = "";
+
+  modal.hidden = false;
+  document.body.style.overflow = "hidden";
+  renderProfileConnections();
+}
+
+function setProfileConnectionsTab(type) {
+  if (type !== "followers" && type !== "following") return;
+  activeProfileConnectionsTab = type;
+  renderProfileConnections();
+}
+
+function renderProfileConnections() {
+  const list = document.getElementById("profileConnectionsList");
+  const tabs = document.getElementById("profileConnectionsTabs");
+  const heading = document.getElementById("profileConnectionsTitle");
+  if (!list || !tabs || !heading) return;
+
+  const followers = Array.isArray(activeProfileConnections.followers)
+    ? activeProfileConnections.followers : [];
+  const following = Array.isArray(activeProfileConnections.following)
+    ? activeProfileConnections.following : [];
+
+  const isOwner = !!profileViewerUserId &&
+    String(profileViewerUserId) === String(activeProfileUserId);
+
+  heading.textContent = "Connections";
+
+  tabs.querySelectorAll("[data-connection-tab]").forEach(button => {
+    const type = button.dataset.connectionTab;
+    const count = type === "followers" ? followers.length : following.length;
+    button.textContent = (type === "followers" ? "Followers " : "Following ") + count;
+    button.classList.toggle("active", type === activeProfileConnectionsTab);
+    button.setAttribute("aria-selected", type === activeProfileConnectionsTab ? "true" : "false");
+  });
+
+  const people = activeProfileConnections[activeProfileConnectionsTab] || [];
+  const query = profileConnectionsSearch.trim().toLowerCase();
+
+  const filtered = people.filter(person => {
+    if (!person || !person._id) return false;
+    const name = String(person.fullName || "").toLowerCase();
+    const username = String(person.username || "").toLowerCase();
+    return !query || name.includes(query) || username.includes(query);
+  });
+
+  list.replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "profile-connections-empty";
+    empty.textContent = query
+      ? "No matching connections."
+      : activeProfileConnectionsTab === "followers"
+        ? "No followers to show yet."
+        : "Not following anyone yet.";
+    list.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(person => {
+    const personId = String(person._id);
+    const name = person.fullName || person.username || "Benedict member";
+    const username = person.username ? "@" + person.username : "";
+
+    const row = document.createElement("div");
+    row.className = "profile-connection-row";
+
+    const identity = document.createElement("a");
+    identity.className = "profile-connection-person";
+    identity.href = "/profile.html?id=" + encodeURIComponent(personId);
+
+    if (person.profilePicture) {
+      const avatar = document.createElement("img");
+      avatar.className = "profile-connection-avatar";
+      avatar.src = person.profilePicture;
+      avatar.alt = "";
+      avatar.onerror = function () {
+        const fallback = document.createElement("div");
+        fallback.className = "profile-connection-avatar profile-connection-avatar-placeholder";
+        fallback.textContent = String(name).charAt(0).toUpperCase();
+        this.replaceWith(fallback);
+      };
+      identity.appendChild(avatar);
+    } else {
+      const fallback = document.createElement("div");
+      fallback.className = "profile-connection-avatar profile-connection-avatar-placeholder";
+      fallback.textContent = String(name).charAt(0).toUpperCase();
+      identity.appendChild(fallback);
+    }
+
+    const details = document.createElement("span");
+    details.className = "profile-connection-details";
+
+    const displayName = document.createElement("span");
+    displayName.className = "profile-connection-name";
+    displayName.textContent = name;
+    details.appendChild(displayName);
+
+    if (username) {
+      const handle = document.createElement("span");
+      handle.className = "profile-connection-username";
+      handle.textContent = username;
+      details.appendChild(handle);
+    }
+
+    identity.appendChild(details);
+    row.appendChild(identity);
+
+    if (isOwner) {
+      const actions = document.createElement("div");
+      actions.className = "profile-connection-actions";
+
+      if (activeProfileConnectionsTab === "followers") {
+        const alreadyFollowing = following.some(item =>
+          item && String(item._id) === personId
+        );
+
+        const followButton = document.createElement("button");
+        followButton.type = "button";
+        followButton.className = alreadyFollowing
+          ? "profile-connection-action is-following"
+          : "profile-connection-action is-primary";
+        followButton.textContent = alreadyFollowing ? "Following" : "Follow back";
+        followButton.addEventListener("click", () =>
+          toggleProfileConnectionFollow(person, alreadyFollowing)
+        );
+        actions.appendChild(followButton);
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "profile-connection-action is-remove";
+        removeButton.textContent = "Remove";
+        removeButton.addEventListener("click", () =>
+          removeProfileFollower(person)
+        );
+        actions.appendChild(removeButton);
+      } else {
+        const followingButton = document.createElement("button");
+        followingButton.type = "button";
+        followingButton.className = "profile-connection-action is-following";
+        followingButton.textContent = "Following";
+        followingButton.addEventListener("click", () =>
+          toggleProfileConnectionFollow(person, true)
+        );
+        actions.appendChild(followingButton);
+      }
+
+      row.appendChild(actions);
+    }
+
+    list.appendChild(row);
+  });
+}
+
+async function toggleProfileConnectionFollow(person, isFollowing) {
+  if (!person || !person._id) return;
+
+  const token = getToken();
+  if (!token) return;
+
+  const endpoint = isFollowing ? "unfollow" : "follow";
+  try {
+    const response = await fetch(
+      "/api/users/" + encodeURIComponent(person._id) + "/" + endpoint,
+      {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token }
+      }
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.message || "Could not update follow");
+
+    const current = Array.isArray(activeProfileConnections.following)
+      ? activeProfileConnections.following : [];
+
+    if (isFollowing) {
+      activeProfileConnections.following = current.filter(item =>
+        item && String(item._id) !== String(person._id)
+      );
+    } else if (!current.some(item =>
+      item && String(item._id) === String(person._id)
+    )) {
+      activeProfileConnections.following = [...current, person];
+    }
+
+    updateProfileConnectionCounts();
+    renderProfileConnections();
+  } catch (error) {
+    alert(error.message || "Could not update this connection.");
+  }
+}
+
+async function removeProfileFollower(person) {
+  if (!person || !person._id) return;
+  if (!confirm("Remove this follower? They will no longer follow your profile.")) return;
+
+  const token = getToken();
+  if (!token) return;
+
+  try {
+    const response = await fetch(
+      "/api/users/" + encodeURIComponent(person._id) + "/remove-follower",
+      {
+        method: "PUT",
+        headers: { "Authorization": "Bearer " + token }
+      }
+    );
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || data.message || "Could not remove follower");
+
+    activeProfileConnections.followers =
+      (activeProfileConnections.followers || []).filter(item =>
+        item && String(item._id) !== String(person._id)
+      );
+
+    updateProfileConnectionCounts();
+    renderProfileConnections();
+  } catch (error) {
+    alert(error.message || "Could not remove this follower.");
+  }
+}
+
+function updateProfileConnectionCounts() {
+  const followers = (activeProfileConnections.followers || []).length;
+  const following = (activeProfileConnections.following || []).length;
+
+  document.querySelectorAll(".profile-connection-stat").forEach(stat => {
+    const label = stat.querySelector("span");
+    const value = stat.querySelector("strong");
+    if (!label || !value) return;
+    if (label.textContent.trim().toLowerCase() === "followers") {
+      value.textContent = followers;
+    } else if (label.textContent.trim().toLowerCase() === "following") {
+      value.textContent = following;
+    }
+  });
+}
+
+document.addEventListener("input", function (event) {
+  if (event.target && event.target.id === "profileConnectionsSearch") {
+    profileConnectionsSearch = event.target.value || "";
+    renderProfileConnections();
+  }
+});
+
+function closeProfileConnections() {
+  const modal = document.getElementById("profileConnectionsModal");
+  if (!modal) return;
+  modal.hidden = true;
+  document.body.style.overflow = "";
+}
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape") closeProfileConnections();
+});
+
 loadProfilePage();
 
 </script>
 
 
-<style>
-/* =========================================================
-   BENEDICT — MOBILE BOTTOM NAVIGATION
-========================================================= */
 
-.benedict-bottom-nav {
-  display: none;
-}
-
-@media (max-width: 600px) {
-
-  .benedict-bottom-nav {
-    position: fixed;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    height: 64px;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
-    z-index: 9999;
-    background: rgba(15,15,15,.94);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(212,175,55,.35);
-    border-radius: 20px;
-    box-shadow:
-      0 12px 35px rgba(0,0,0,.65),
-      0 0 25px rgba(212,175,55,.08);
-    padding: 5px;
-  }
-
-  .benedict-bottom-nav a {
-    height: 54px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    text-decoration: none;
-    color: #888;
-    font-size: 10px;
-    font-weight: 700;
-    border-radius: 15px;
-    transition: .2s ease;
-  }
-
-  .benedict-bottom-nav a span {
-    font-size: 20px;
-    line-height: 20px;
-  }
-
-  .benedict-bottom-nav a.active {
-    color: #d4af37;
-    background: rgba(212,175,55,.10);
-  }
-
-  .benedict-bottom-nav a:active {
-    transform: scale(.92);
-  }
-
-  .profile-page {
-    padding-bottom: 100px !important;
-  }
-}
-</style>
 
 
 <nav class="benedict-bottom-nav" aria-label="BENEDICT navigation">
@@ -3092,843 +2087,245 @@ loadProfilePage();
 </nav>
 
 
-<style>
-/* BENEDICT PROFILE POST POLISH V1 */
-#profilePosts {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 12px !important;
-  padding: 12px !important;
-}
 
-.profile-post {
-  padding: 14px !important;
-  margin: 0 !important;
-  border-radius: 14px !important;
-  background: linear-gradient(155deg,#1b1b1b,#101010) !important;
-  border: 1px solid rgba(212,175,55,.24) !important;
-  box-shadow: 0 7px 22px rgba(0,0,0,.28) !important;
-}
 
-.profile-post p {
-  margin: 0 0 10px !important;
-  font-size: 14px !important;
-  line-height: 1.55 !important;
-  color: #eeeeee !important;
-}
 
-.profile-post img {
-  display: block !important;
-  width: 100% !important;
-  max-height: 520px !important;
-  margin: 8px 0 10px !important;
-  object-fit: cover !important;
-  border-radius: 11px !important;
-}
 
-.profile-post-stats {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  padding: 7px 2px 9px !important;
-  border-bottom: 1px solid rgba(212,175,55,.14) !important;
-  color: #c9b370 !important;
-  font-size: 13px !important;
-}
 
-.profile-post-stat-reactions,
-.profile-post-stat-comments {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-  font-weight: 600 !important;
-}
 
-.profile-post-stat-reactions.has-reactions {
-  color: #ffd875 !important;
-}
 
-.profile-post-stat-comments {
-  cursor: pointer !important;
-  transition: color .15s ease !important;
-}
 
-.profile-post-stat-comments:hover {
-  color: #ffd875 !important;
-  text-decoration: underline !important;
-}
 
-.profile-stat-muted {
-  color: #888888 !important;
-  font-weight: 400 !important;
-}
 
-.profile-post-actions {
-  display: flex !important;
-  gap: 9px !important;
-  padding: 10px 0 !important;
-  border-top: 1px solid rgba(212,175,55,.18) !important;
-  border-bottom: 1px solid rgba(212,175,55,.18) !important;
-}
 
-.profile-post-actions button,
-.profile-post-comment-box button {
-  flex: 1 !important;
-  min-height: 40px !important;
-  padding: 9px 12px !important;
-  border: 1px solid rgba(212,175,55,.65) !important;
-  border-radius: 9px !important;
-  background: linear-gradient(145deg,#242018,#151515) !important;
-  color: #e3bd55 !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  transition: all .15s ease !important;
-}
 
-.profile-post-actions button.liked {
-  background: linear-gradient(145deg, #3d2f13, #221a0a) !important;
-  border-color: #ffd700 !important;
-  color: #ffd700 !important;
-  box-shadow: 0 0 10px rgba(212,175,55,.30) !important;
-}
 
-.profile-post-actions button:active,
-.profile-post-comment-box button:active {
-  background: #342b16 !important;
-}
 
-.profile-post-comments {
-  padding: 10px 0 6px !important;
-  color: #dddddd !important;
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-  overflow-wrap: anywhere !important;
-}
 
-.profile-post-comments p {
-  margin: 0 0 6px !important;
-  padding: 6px 10px !important;
-  border-radius: 8px !important;
-  background: rgba(255,255,255,.04) !important;
-  border-left: 2px solid rgba(212,175,55,.4) !important;
-}
 
-.profile-post-comments p strong {
-  color: #e3bd55 !important;
-}
 
-.profile-post-comments p.profile-no-comments {
-  border-left: none !important;
-  background: none !important;
-  color: #888888 !important;
-  font-style: italic !important;
-  padding: 4px 2px !important;
-}
+<!-- BENEDICT_PROFILE_PHOTO_VIEWER_V1 -->
 
-.profile-post-comment-box {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  padding: 5px 0 2px !important;
-}
+<div id="profileConnectionsModal" class="profile-connections-modal" hidden>
+  <div class="profile-connections-backdrop" onclick="closeProfileConnections()"></div>
+  <section class="profile-connections-sheet" role="dialog" aria-modal="true" aria-labelledby="profileConnectionsTitle">
+    <div class="profile-connections-handle"></div>
+    <header class="profile-connections-header">
+      <h2 id="profileConnectionsTitle">Connections</h2>
+    </header>
+    <div id="profileConnectionsTabs" class="profile-connections-tabs" role="tablist" aria-label="Connections">
+      <button type="button" data-connection-tab="followers" role="tab" aria-selected="true" onclick="setProfileConnectionsTab('followers')">Followers 0</button>
+      <button type="button" data-connection-tab="following" role="tab" aria-selected="false" onclick="setProfileConnectionsTab('following')">Following 0</button>
+    </div>
+    <div class="profile-connections-search-wrap">
+      <input id="profileConnectionsSearch" type="search" placeholder="Search connections" autocomplete="off" aria-label="Search connections">
+    </div>
+    <div id="profileConnectionsList" class="profile-connections-list"></div>
+  </section>
+</div>
 
-.profile-post-comment-box input {
-  flex: 1 !important;
-  min-width: 0 !important;
-  min-height: 40px !important;
-  padding: 9px 11px !important;
-  border: 1px solid rgba(212,175,55,.38) !important;
-  border-radius: 9px !important;
-  background: #090909 !important;
-  color: #ffffff !important;
-  font-size: 13px !important;
-}
+<div id="photoViewer" class="photo-viewer" role="dialog"
+     aria-modal="true" aria-label="Photo viewer" hidden>
+  <div class="pv-topbar">
+    <button type="button" class="pv-close" aria-label="Close photo viewer"
+            onclick="closePhotoViewer()">✕</button>
+    <span class="pv-label" id="pvLabel">Photo</span>
+  </div>
+  <div class="pv-stage" id="pvStage">
+    <img id="pvImage" alt="" draggable="false">
+  </div>
+  <div class="pv-footer">
+    <div class="pv-owner" id="pvOwner"></div>
+    <div class="pv-actions" id="pvActions"></div>
+  </div>
+</div>
 
-.profile-post-comment-box input:focus {
-  outline: none !important;
-  border-color: #d4af37 !important;
-  box-shadow: 0 0 0 2px rgba(212,175,55,.10) !important;
-}
 
-@media (max-width: 600px) {
-  #profilePosts {
-    padding: 9px !important;
-    gap: 10px !important;
+<script>
+/* BENEDICT_PROFILE_PHOTO_VIEWER_V1 */
+(() => {
+  const viewer = document.getElementById("photoViewer");
+  const stage = document.getElementById("pvStage");
+  const image = document.getElementById("pvImage");
+  const actions = document.getElementById("pvActions");
+  if (!viewer || !stage || !image || !actions) return;
+
+  let currentType = "";
+  let scale = 1, x = 0, y = 0;
+  let pointers = new Map();
+  let pinchStart = 1, pinchDistance = 0;
+  let startX = 0, startY = 0, lastTap = 0;
+  let dragStartX = 0, dragStartY = 0;
+  let oldOverflow = "";
+
+  function applyTransform() {
+    image.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
   }
 
-  .profile-post {
-    padding: 12px !important;
+  function resetZoom() {
+    scale = 1;
+    x = 0;
+    y = 0;
+    pointers.clear();
+    applyTransform();
   }
 
-  .profile-post img {
-    max-height: 440px !important;
+  function addAction(label, callback) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", callback);
+    actions.appendChild(button);
   }
 
-  .profile-post-actions button,
-  .profile-post-comment-box button {
-    min-height: 39px !important;
-    padding: 8px 7px !important;
-    font-size: 12px !important;
-  }
-}
-</style>
+  window.openPhotoViewer = function(type) {
+    const url = type === "avatar" ? viewerAvatarUrl : viewerCoverUrl;
+    if (!url) {
+      if (window.__isOwnProfile) {
+        const input = document.getElementById(
+          type === "avatar" ? "profilePictureDirect" : "coverPhoto"
+        );
+        input?.click();
+      }
+      return;
+    }
 
+    currentType = type;
+    resetZoom();
+    image.src = url;
+    image.alt = type === "avatar" ? "Profile picture" : "Cover photo";
+    image.className = type === "avatar" ? "pv-avatar" : "pv-cover";
+    document.getElementById("pvLabel").textContent =
+      type === "avatar" ? "Profile picture" : "Cover photo";
+    document.getElementById("pvOwner").textContent =
+      window.__profileName || "";
 
-<style>
-/* BENEDICT PROFILE BOTTOM NAV CLEARANCE V1 */
-@media (max-width: 600px) {
-  body {
-    padding-bottom: calc(125px + env(safe-area-inset-bottom)) !important;
+    actions.replaceChildren();
+
+    if (type === "avatar") {
+      addAction("View full photo", () => {
+        image.classList.toggle("full");
+        resetZoom();
+        const button = actions.querySelector("button");
+        if (button) button.textContent =
+          image.classList.contains("full") ? "View round photo" : "View full photo";
+      });
+    }
+
+    if (window.__isOwnProfile) {
+      addAction(type === "avatar" ? "Change photo" : "Change cover", () => {
+        const input = document.getElementById(
+          type === "avatar" ? "profilePictureDirect" : "coverPhoto"
+        );
+        window.closePhotoViewer();
+        input?.click();
+      });
+    }
+
+    oldOverflow = document.body.style.overflow;
+    viewer.hidden = false;
+    document.body.style.overflow = "hidden";
+    history.pushState({ benedictPhotoViewer: true }, "", "#photo");
+  };
+
+  window.closePhotoViewer = function(fromPop = false) {
+    if (viewer.hidden) return;
+    viewer.hidden = true;
+    document.body.style.overflow = oldOverflow;
+    resetZoom();
+    image.removeAttribute("src");
+    if (!fromPop && location.hash === "#photo") history.back();
+  };
+
+  window.addEventListener("popstate", () => {
+    if (!viewer.hidden) window.closePhotoViewer(true);
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !viewer.hidden) {
+      window.closePhotoViewer();
+    }
+  });
+
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer || event.target === stage) {
+      window.closePhotoViewer();
+    }
+  });
+
+  document.getElementById("profileAvatarImage")?.addEventListener(
+    "click", () => window.openPhotoViewer("avatar")
+  );
+  document.getElementById("profileAvatarPlaceholder")?.addEventListener(
+    "click", () => window.openPhotoViewer("avatar")
+  );
+  document.getElementById("profileCover")?.addEventListener("click", event => {
+    if (event.target.closest(".cover-change-btn, input, button")) return;
+    window.openPhotoViewer("cover");
+  });
+
+  stage.addEventListener("pointerdown", event => {
+    if (viewer.hidden) return;
+    stage.setPointerCapture?.(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1) {
+      startX = event.clientX;
+      startY = event.clientY;
+      dragStartX = x;
+      dragStartY = y;
+    } else if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchDistance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      pinchStart = scale;
+    }
+  });
+
+  stage.addEventListener("pointermove", event => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const distance = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      if (pinchDistance) {
+        scale = Math.max(1, Math.min(4, pinchStart * distance / pinchDistance));
+        applyTransform();
+      }
+    } else if (pointers.size === 1 && scale > 1) {
+      x = dragStartX + event.clientX - startX;
+      y = dragStartY + event.clientY - startY;
+      applyTransform();
+    }
+  });
+
+  function pointerEnd(event) {
+    const point = pointers.get(event.pointerId);
+    if (point && pointers.size === 1 && scale === 1) {
+      const dy = event.clientY - startY;
+      const dx = event.clientX - startX;
+      if (dy > 120 && Math.abs(dy) > Math.abs(dx)) {
+        window.closePhotoViewer();
+      }
+    }
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinchDistance = 0;
   }
 
-  .profile-page {
-    padding-bottom: calc(130px + env(safe-area-inset-bottom)) !important;
-  }
-}
-</style>
-</body>
+  stage.addEventListener("pointerup", pointerEnd);
+  stage.addEventListener("pointercancel", pointerEnd);
+
+  stage.addEventListener("click", event => {
+    if (event.target !== image) return;
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      scale = scale > 1 ? 1 : 2.5;
+      if (scale === 1) { x = 0; y = 0; }
+      applyTransform();
+    }
+    lastTap = now;
+  });
+})();
+</script>
+
+  </body>
 </html>
-
-<style>
-
-/* =========================
-   DARK BENEDICT PROFILE
-========================= */
-
-body {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(212,175,55,.08), transparent 35%),
-    #080808 !important;
-  color: #ffffff;
-}
-
-.profile-main {
-  background: #111111 !important;
-  border-bottom: 1px solid rgba(212,175,55,.25) !important;
-}
-
-.profile-name {
-  color: #ffffff !important;
-}
-
-.profile-username {
-  color: #a9a9a9 !important;
-}
-
-.profile-bio {
-  color: #dddddd !important;
-}
-
-.profile-details {
-  color: #aaaaaa !important;
-}
-
-.profile-details a {
-  color: #d4af37 !important;
-}
-
-.profile-avatar,
-.profile-picture {
-  border-color: #111111 !important;
-  box-shadow:
-    0 0 0 2px #d4af37,
-    0 5px 25px rgba(0,0,0,.6);
-}
-
-.profile-stats {
-  border-top-color: rgba(212,175,55,.2) !important;
-}
-
-.stat strong {
-  color: #d4af37 !important;
-}
-
-.stat span {
-  color: #999999 !important;
-}
-
-.profile-tabs {
-  background: #111111 !important;
-  border-bottom-color: rgba(212,175,55,.2) !important;
-}
-
-.profile-tabs button {
-  color: #999999 !important;
-}
-
-.profile-tabs button.active {
-  color: #d4af37 !important;
-  border-bottom-color: #d4af37 !important;
-}
-
-.profile-content {
-  background: transparent !important;
-}
-
-.profile-section,
-.profile-post {
-  background: #111111 !important;
-  border-color: rgba(212,175,55,.18) !important;
-  color: #ffffff;
-  box-shadow: 0 6px 25px rgba(0,0,0,.25);
-}
-
-.profile-section h2 {
-  color: #ffffff !important;
-}
-
-.profile-post p {
-  color: #dddddd !important;
-}
-
-.edit-profile input,
-.edit-profile textarea {
-  background: #080808 !important;
-  color: #ffffff !important;
-  border: 1px solid #333333 !important;
-}
-
-</style>
-
-<style>
-.about-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.about-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 15px;
-  padding: 15px 8px;
-  border-bottom: 1px solid rgba(212,175,55,.12);
-}
-
-.about-item:last-child {
-  border-bottom: 0;
-}
-
-.about-icon {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(212,175,55,.10);
-  font-size: 20px;
-}
-
-.about-item strong {
-  display: block;
-  color: #d4af37;
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-
-.about-item p {
-  margin: 0;
-  color: #ddd;
-  line-height: 1.5;
-}
-
-.about-item a {
-  color: #d4af37;
-}
-
-.profile-section h2 {
-  color: #f5f5f5;
-}
-
-.profile-post {
-  background: linear-gradient(180deg, #171717, #101010);
-  border-color: rgba(212,175,55,.18);
-}
-
-.profile-post p {
-  color: #eee;
-}
-
-.edit-profile input,
-.edit-profile textarea,
-.edit-profile select {
-  background: #0b0b0b;
-  color: #fff;
-  border: 1px solid rgba(212,175,55,.30);
-  border-radius: 9px;
-}
-
-.edit-profile input:focus,
-.edit-profile textarea:focus,
-.edit-profile select:focus {
-  outline: none;
-  border-color: #d4af37;
-  box-shadow: 0 0 0 2px rgba(212,175,55,.10);
-}
-
-.edit-profile label {
-  color: #aaa;
-}
-
-.cover-change-btn {
-  position: absolute;
-  right: 18px;
-  bottom: 16px;
-  z-index: 10;
-  background: rgba(10,10,10,.88);
-  color: #d4af37;
-  border: 1px solid #d4af37;
-  border-radius: 9px;
-  padding: 10px 14px;
-  font-weight: 700;
-}
-
-.profile-picture-button {
-  position: absolute;
-  right: 4px;
-  bottom: 8px;
-  z-index: 10;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: #d4af37;
-  color: #111;
-  border: 4px solid #111;
-  cursor: pointer;
-  font-size: 17px;
-}
-
-@media (max-width: 600px) {
-  .cover-change-btn {
-    right: 10px;
-    bottom: 10px;
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-
-  .about-item {
-    padding: 13px 4px;
-  }
-}
-</style>
-
-<style>
-/* =========================================================
-
-/* =========================================================
-   BENEDICT PROFILE MAIN — V2
-========================================================= */
-
-.profile-page {
-  width: 100%;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-/* COVER */
-.profile-cover {
-  height: 270px !important;
-  border-radius: 0 0 20px 20px;
-  border: 1px solid rgba(212,175,55,.30);
-  background-size: cover !important;
-  background-position: center !important;
-  box-shadow: 0 8px 30px rgba(0,0,0,.50);
-}
-
-/* PROFILE MAIN */
-.profile-main {
-  padding: 0 26px 22px !important;
-}
-
-/* PROFILE PHOTO */
-.profile-avatar-wrap {
-  width: 170px !important;
-  height: 170px !important;
-  margin-top: -85px !important;
-}
-
-.profile-avatar,
-.profile-picture {
-  width: 170px !important;
-  height: 170px !important;
-  border: 5px solid #111 !important;
-  box-shadow:
-    0 0 0 2px #d4af37,
-    0 8px 28px rgba(0,0,0,.65) !important;
-}
-
-/* NAME */
-.profile-identity {
-  margin-top: 10px !important;
-}
-
-.profile-name {
-  font-size: 32px !important;
-  line-height: 1.15;
-  letter-spacing: .2px;
-  margin-bottom: 3px !important;
-}
-
-.profile-username {
-  margin-top: 3px !important;
-  font-size: 15px !important;
-}
-
-/* BIO */
-.profile-bio {
-  max-width: 680px;
-  margin-top: 9px !important;
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-/* DETAILS */
-.profile-details {
-  margin-top: 11px !important;
-  gap: 9px 18px !important;
-}
-
-/* ACTIONS */
-.profile-actions {
-  margin-top: 16px !important;
-  gap: 9px !important;
-}
-
-.profile-actions button {
-  min-height: 43px;
-  border-radius: 9px !important;
-}
-
-/* STATS */
-.profile-stats {
-  margin-top: 18px !important;
-  padding-top: 14px !important;
-}
-
-.stat {
-  min-width: 110px !important;
-}
-
-.stat strong {
-  font-size: 21px !important;
-}
-
-/* MOBILE */
-@media (max-width: 600px) {
-
-  .profile-page {
-    width: 100%;
-  }
-
-  .profile-cover {
-    height: 205px !important;
-    border-radius: 0 0 16px 16px;
-  }
-
-  .profile-main {
-    padding: 0 14px 18px !important;
-  }
-
-  .profile-avatar-wrap {
-    width: 140px !important;
-    height: 140px !important;
-    margin-top: -70px !important;
-  }
-
-  .profile-avatar,
-  .profile-picture {
-    width: 140px !important;
-    height: 140px !important;
-  }
-
-  .profile-name {
-    font-size: 27px !important;
-  }
-
-  .profile-username {
-    font-size: 14px !important;
-  }
-
-  .profile-actions {
-    gap: 8px !important;
-  }
-
-  .profile-actions button {
-    min-width: 0 !important;
-    padding: 9px 13px !important;
-  }
-
-  .stat {
-    min-width: 90px !important;
-  }
-}
-
-<style>
-
-/* =========================================================
-   BENEDICT PROFILE STATS — V2
-========================================================= */
-
-.profile-stats {
-  display: flex !important;
-  align-items: stretch !important;
-  justify-content: flex-start !important;
-  width: 100% !important;
-  margin-top: 20px !important;
-  padding: 16px 0 4px !important;
-  border-top: 1px solid rgba(212,175,55,.22) !important;
-  gap: 0 !important;
-}
-
-.profile-stats .stat {
-  flex: 1 1 0 !important;
-  min-width: 0 !important;
-  padding: 4px 14px !important;
-  text-align: center !important;
-  border-right: 1px solid rgba(255,255,255,.08);
-}
-
-.profile-stats .stat:first-child {
-  padding-left: 0 !important;
-}
-
-.profile-stats .stat:last-child {
-  border-right: none;
-}
-
-.profile-stats .stat strong {
-  display: block !important;
-  color: #d4af37 !important;
-  font-size: 23px !important;
-  font-weight: 800 !important;
-  line-height: 1.1 !important;
-}
-
-.profile-stats .stat span {
-  display: block !important;
-  margin-top: 5px !important;
-  color: #aaa !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-}
-
-/* MOBILE */
-@media (max-width: 600px) {
-
-  .profile-stats {
-    margin-top: 17px !important;
-    padding-top: 14px !important;
-  }
-
-  .profile-stats .stat {
-    padding: 4px 7px !important;
-  }
-
-  .profile-stats .stat strong {
-    font-size: 21px !important;
-  }
-
-  .profile-stats .stat span {
-    font-size: 12px !important;
-  }
-}
-
-
-/* =========================================================
-   BENEDICT HEADER + COVER BUTTON + AVATAR POSITION UPGRADE
-========================================================= */
-
-/* LUXURY HEADER */
-.luxury-header {
-  background:
-    linear-gradient(180deg, #111111 0%, #080808 100%) !important;
-  border-bottom: 1px solid rgba(212,175,55,.45) !important;
-  box-shadow: 0 6px 25px rgba(0,0,0,.45) !important;
-  color: #d4af37 !important;
-}
-
-.luxury-header .logo,
-.luxury-header .logo .gold {
-  color: #d4af37 !important;
-}
-
-.luxury-header .logo {
-  text-shadow: 0 0 14px rgba(212,175,55,.16);
-}
-
-.luxury-header .main-nav button {
-  background: transparent !important;
-  color: #cccccc !important;
-  border: 1px solid transparent !important;
-  transition: color .2s ease, background .2s ease, border-color .2s ease;
-}
-
-.luxury-header .main-nav button:hover {
-  color: #d4af37 !important;
-  background: rgba(212,175,55,.07) !important;
-  border-color: rgba(212,175,55,.25) !important;
-}
-
-/* COVER BUTTON */
-.cover-overlay {
-  right: 16px !important;
-  bottom: 16px !important;
-}
-
-.cover-change-btn {
-  width: auto !important;
-  min-width: 0 !important;
-  max-width: 190px !important;
-  padding: 9px 15px !important;
-  border-radius: 999px !important;
-  font-size: 13px !important;
-  line-height: 1.2 !important;
-  background: rgba(8,8,8,.90) !important;
-  color: #d4af37 !important;
-  border: 1px solid rgba(212,175,55,.65) !important;
-  box-shadow: 0 7px 22px rgba(0,0,0,.45) !important;
-  backdrop-filter: blur(10px);
-}
-
-/* AVATAR POSITION */
-.profile-avatar-wrap {
-  transform: translateY(-18px) !important;
-  margin-bottom: -18px !important;
-}
-
-.profile-avatar,
-.profile-picture {
-  box-shadow:
-    0 0 0 2px rgba(212,175,55,.85),
-    0 0 28px rgba(212,175,55,.20),
-    0 12px 35px rgba(0,0,0,.65) !important;
-}
-
-/* MOBILE */
-@media (max-width: 600px) {
-
-  .luxury-header {
-    min-height: 58px !important;
-  }
-
-  .luxury-header .logo {
-    font-size: 18px !important;
-  }
-
-  .luxury-header .main-nav {
-    gap: 4px !important;
-  }
-
-  .luxury-header .main-nav button {
-    padding: 7px 8px !important;
-    font-size: 12px !important;
-  }
-
-  .cover-overlay {
-    right: 10px !important;
-    bottom: 10px !important;
-  }
-
-  .cover-change-btn {
-    padding: 8px 12px !important;
-    font-size: 12px !important;
-  }
-
-  .profile-avatar-wrap {
-    transform: translateY(-15px) !important;
-    margin-bottom: -15px !important;
-  }
-}
-
-
-/* BENEDICT PROFILE COMPACT DARK HEADER FIX */
-.profile-page,
-.profile-main,
-#profileIdentity,
-#profileStats,
-.profile-identity {
-  background: #080808 !important;
-  color: #f5f5f5 !important;
-}
-
-.profile-stats {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 28px !important;
-  margin: 10px 0 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-}
-
-.profile-stats .stat,
-.profile-stats .stat:hover {
-  flex: 0 0 auto !important;
-  min-width: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  text-align: left !important;
-}
-
-.profile-stats .stat strong {
-  color: #d4af37 !important;
-}
-
-.profile-stats .stat span {
-  color: #aaa !important;
-}
-
-.profile-details {
-  background: transparent !important;
-  color: #f5f5f5 !important;
-}
-
-
-/* BENEDICT profile actions: final row positioning */
-#profileActions {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-  align-items: stretch !important;
-}
-#profileActions > #profilePrimaryActions {
-  grid-column: 1 / -1 !important;
-  grid-row: 1 !important;
-}
-#profileActions > #profileFollowActions {
-  grid-column: 1 / -1 !important;
-  grid-row: 2 !important;
-}
-#profileActions > #profileDetails {
-  grid-column: 1 / -1 !important;
-  grid-row: 3 !important;
-}
-#profileActions #profileFriendActions button,
-#profileActions #profileMessageButton,
-#profileActions #profileFollowActions button {
-  min-height: 50px !important;
-  font-size: 14px !important;
-  cursor: pointer !important;
-}
-@media (max-width: 600px) {
-  #profileActions #profilePrimaryActions {
-    gap: 8px !important;
-  }
-  #profileActions #profileFriendActions button,
-  #profileActions #profileMessageButton,
-  #profileActions #profileFollowActions button {
-    min-height: 50px !important;
-    font-size: 13px !important;
-  }
-}
-
-</style>
