@@ -64,11 +64,21 @@
 
   function typeIcon(note) {
     const type = String(note.type || "").toLowerCase();
-    if (type === "comment" || type === "message") return "💬";
-    if (type === "follow" || type === "friend_request" || type === "friend_accept") return "👥";
-    if (kind(note) === "live") return "🔴";
-    if (kind(note) === "gifts") return "🎁";
-    return "♥";
+    let paths = "";
+
+    if (type === "comment" || type === "message") {
+      paths = '<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-1-4.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/>';
+    } else if (type === "follow" || type === "friend_request" || type === "friend_accept") {
+      paths = '<circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M17 8v6M14 11h6"/>';
+    } else if (kind(note) === "live") {
+      paths = '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>';
+    } else if (kind(note) === "gifts") {
+      paths = '<path d="M3 10h18v11H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5V6ZM12 6h4.5A2.5 2.5 0 1 0 14 3.5V6Z"/>';
+    } else {
+      paths = '<path d="M20.8 8.8c0 5.2-8.8 10-8.8 10s-8.8-4.8-8.8-10A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/>';
+    }
+
+    return '<span class="nt-badge" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg></span>';
   }
 
   function relativeTime(value) {
@@ -103,8 +113,7 @@
       ? '<img src="' + esc(user.profilePicture) + '" alt="" loading="lazy">'
       : '<div class="nt-init">' + esc(username.charAt(0).toUpperCase()) + '</div>';
 
-    return '<div class="nt-av">' + picture +
-      '<span class="nt-badge">' + typeIcon(note) + '</span></div>';
+    return '<div class="nt-av">' + picture + typeIcon(note) + '</div>';
   }
 
   function defaultText(note) {

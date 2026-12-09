@@ -316,3 +316,25 @@ body[data-page="notifications"] .nt-btn--gold {
 }
 body[data-page="notifications"] .nt-btn:active { transform: scale(.97); }
 body[data-page="notifications"] .nt-btn:disabled { opacity: .5; }
+
+
+/* Consistent gold SVG notification badges */
+body[data-page="notifications"] .nt-badge {
+  position:absolute;
+  right:-3px;
+  bottom:-3px;
+  width:21px;
+  height:21px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  color:var(--gold);
+  background:radial-gradient(circle at 30% 25%,#302817,#17161a 72%);
+  border:1.5px solid rgba(232,201,87,.72);
+  box-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+body[data-page="notifications"] .nt-badge svg {
+  display:block;
+  width:12px;
+  height:12px;
+}
