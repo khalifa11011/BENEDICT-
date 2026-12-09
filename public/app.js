@@ -278,7 +278,7 @@ function login() {
       loadMyProfile();
       loadNotifications();
 
-    }, 4000);
+    }, 600);
 
   })
   .catch(err => {
