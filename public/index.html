@@ -1181,96 +1181,190 @@ body.login-screen .top-buttons {
 </style>
 
 <style>
+/* BENEDICT_LOGOUT_SHEET_V1 */
 #benedictLogoutDialog {
   position: fixed;
   inset: 0;
   z-index: 99999;
-  display: none;
-  align-items: center;
+  display: flex;
+  align-items: flex-end;
   justify-content: center;
-  background: rgba(0,0,0,.75);
-  padding: 20px;
+  background: rgba(0,0,0,0);
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  visibility: hidden;
+  pointer-events: none;
+  transition: background .25s ease, backdrop-filter .25s ease, visibility 0s linear .28s;
 }
-
-.benedict-logout-box {
-  width: min(360px, 100%);
-  background: #111113;
-  border: 1px solid rgba(212,175,55,.5);
-  border-radius: 18px;
-  padding: 24px 20px 20px;
+#benedictLogoutDialog.is-open {
+  background: rgba(0,0,0,.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  visibility: visible;
+  pointer-events: auto;
+  transition: background .25s ease, backdrop-filter .25s ease, visibility 0s;
+}
+.benedict-logout-sheet {
+  width: min(480px, 100%);
+  background: linear-gradient(180deg, #17171a 0%, #0f0f11 100%);
+  border-top: 1px solid rgba(212,175,55,.35);
+  border-radius: 24px 24px 0 0;
+  padding: 10px 20px calc(18px + env(safe-area-inset-bottom));
   text-align: center;
-  box-shadow: 0 20px 60px rgba(0,0,0,.8);
+  box-shadow: 0 -18px 50px rgba(0,0,0,.7);
+  transform: translateY(100%);
+  transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  touch-action: none;
 }
-
-.benedict-logout-logo {
+#benedictLogoutDialog.is-open .benedict-logout-sheet { transform: translateY(0); }
+.benedict-logout-handle {
+  width: 40px; height: 4px; border-radius: 4px;
+  background: rgba(255,255,255,.22);
+  margin: 0 auto 20px;
+}
+.benedict-logout-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  margin: 0 auto 14px;
+  padding: 3px;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #f3d77a, #b8892b);
+  display: grid; place-items: center;
+}
+.benedict-logout-avatar img,
+.benedict-logout-avatar span {
+  width: 100%; height: 100%; border-radius: 50%;
+  border: 2px solid #111113;
+  box-sizing: border-box;
+  object-fit: cover;
+  background: #1c1c20;
   color: #d4af37;
-  font-size: 21px;
-  font-weight: 800;
-  margin-bottom: 12px;
+  font-weight: 800; font-size: 24px;
+  display: grid; place-items: center;
 }
-
-.benedict-logout-box h3 {
-  margin: 0 0 8px;
+.benedict-logout-sheet h3 {
+  margin: 0 0 6px;
   color: #fff;
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.01em;
 }
-
-.benedict-logout-box p {
-  margin: 0 0 20px;
-  color: #999;
-  font-size: 13px;
+.benedict-logout-sheet p {
+  margin: 0 0 22px;
+  color: #8e8e93;
+  font-size: 14px;
 }
-
-.benedict-logout-actions {
-  display: flex;
-  gap: 10px;
-}
-
+.benedict-logout-actions { display: grid; gap: 10px; }
 .benedict-logout-actions button {
-  flex: 1;
-  min-height: 44px;
-  border-radius: 11px;
+  width: 100%;
+  min-height: 50px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, background .15s ease;
 }
-
-.benedict-cancel-logout {
-  background: #151518;
-  border: 1px solid rgba(255,255,255,.15);
-  color: #aaa;
-}
-
+.benedict-logout-actions button:active { transform: scale(.98); }
 .benedict-confirm-logout {
-  background: #151518;
-  border: 1px solid rgba(212,175,55,.5);
-  color: #d4af37;
+  background: rgba(255,69,58,.12);
+  border: 1px solid rgba(255,69,58,.35);
+  color: #ff453a;
+}
+.benedict-cancel-logout {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.12);
+  color: #e5e5ea;
+}
+.benedict-confirm-logout:disabled { opacity: .6; }
+@media (prefers-reduced-motion: reduce) {
+  #benedictLogoutDialog, .benedict-logout-sheet { transition: none; }
 }
 </style>
 
-<div id="benedictLogoutDialog">
-  <div class="benedict-logout-box">
-    <div class="benedict-logout-logo">✦ BENEDICT ✦</div>
-    <h3>Logout Account?</h3>
-    <p>Are you sure you want to logout of BENEDICT?</p>
+<div id="benedictLogoutDialog" aria-hidden="true">
+  <div class="benedict-logout-sheet" role="dialog" aria-modal="true" aria-labelledby="benedictLogoutTitle">
+    <div class="benedict-logout-handle"></div>
+    <div class="benedict-logout-avatar" id="benedictLogoutAvatar"><span>B</span></div>
+    <h3 id="benedictLogoutTitle">Log out?</h3>
+    <p>You can log back in anytime.</p>
     <div class="benedict-logout-actions">
-      <button class="benedict-cancel-logout" onclick="closeBenedictLogout()">Cancel</button>
-      <button class="benedict-confirm-logout" onclick="confirmBenedictLogout()">Logout</button>
+      <button type="button" class="benedict-confirm-logout" onclick="confirmBenedictLogout()">Log out</button>
+      <button type="button" class="benedict-cancel-logout" onclick="closeBenedictLogout()">Cancel</button>
     </div>
   </div>
 </div>
 
 <script>
-function logoutFromMenu() {
-  document.getElementById("benedictLogoutDialog").style.display = "flex";
-}
+(function () {
+  const dialog = () => document.getElementById("benedictLogoutDialog");
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
-function closeBenedictLogout() {
-  document.getElementById("benedictLogoutDialog").style.display = "none";
-}
+  function fillUser() {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+    let id;
+    try { id = JSON.parse(atob(token.split(".")[1])).id; } catch (e) { return; }
+    if (!id) return;
+    fetch("/api/users/" + id)
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        const u = data && data.user;
+        if (!u) return;
+        const name = u.username || u.name || "";
+        if (name) document.getElementById("benedictLogoutTitle").textContent = "Log out of @" + name + "?";
+        const box = document.getElementById("benedictLogoutAvatar");
+        box.innerHTML = u.profilePicture
+          ? '<img src="' + esc(u.profilePicture) + '" alt="">'
+          : "<span>" + esc((name || "B").charAt(0).toUpperCase()) + "</span>";
+      })
+      .catch(() => {});
+  }
 
-function confirmBenedictLogout() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  window.location.href = "/";
-}
+  window.logoutFromMenu = function () {
+    const d = dialog();
+    d.classList.add("is-open");
+    d.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    fillUser();
+  };
+
+  window.closeBenedictLogout = function () {
+    const d = dialog();
+    d.classList.remove("is-open");
+    d.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    const sheet = d.querySelector(".benedict-logout-sheet");
+    sheet.style.transform = "";
+  };
+
+  window.confirmBenedictLogout = function () {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/";
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const d = dialog();
+    if (!d) return;
+    // Tap the dark backdrop to close
+    d.addEventListener("click", e => { if (e.target === d) closeBenedictLogout(); });
+    // Escape key closes
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && d.classList.contains("is-open")) closeBenedictLogout(); });
+    // Drag the sheet down to close
+    const sheet = d.querySelector(".benedict-logout-sheet");
+    let startY = null, dy = 0;
+    sheet.addEventListener("touchstart", e => { startY = e.touches[0].clientY; dy = 0; sheet.style.transition = "none"; }, { passive: true });
+    sheet.addEventListener("touchmove", e => {
+      if (startY === null) return;
+      dy = Math.max(0, e.touches[0].clientY - startY);
+      sheet.style.transform = "translateY(" + dy + "px)";
+    }, { passive: true });
+    sheet.addEventListener("touchend", () => {
+      sheet.style.transition = "";
+      if (dy > 90) closeBenedictLogout(); else sheet.style.transform = "";
+      startY = null;
+    });
+  });
+})();
 </script>
