@@ -2,192 +2,49 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notifications — BENEDICT</title>
-<link rel="stylesheet" href="style.css?v=5">
-
-<style id="BENEDICT_NOTIFICATIONS_GOLD_REDESIGN">
-html, body {
-  min-height: 100% !important;
-  background: #09090b !important;
-  color: #f5f5f5 !important;
-}
-body { font-family: Arial, Helvetica, sans-serif !important; }
-.luxury-header {
-  background: #09090b !important;
-  border-bottom: 1px solid rgba(212,175,55,.4) !important;
-  box-shadow: 0 5px 20px rgba(0,0,0,.35) !important;
-}
-.luxury-header .logo, .luxury-header .gold {
-  color: #e8c957 !important;
-}
-.luxury-header .main-nav button {
-  background: #19191e !important;
-  color: #f5f5f5 !important;
-  border: 1px solid rgba(212,175,55,.55) !important;
-}
-.container {
-  width: 89%;
-  max-width: 440px !important;
-  margin: 14px auto !important;
-  padding: 0 !important;
-}
-.center { max-width: 100% !important; }
-.container .card {
-  background: linear-gradient(155deg,#19191d,#101013) !important;
-  color: #f5f5f5 !important;
-  border: 1px solid rgba(212,175,55,.48) !important;
-  border-radius: 14px !important;
-  padding: 12px !important;
-  margin: 0;
-  box-shadow: 0 12px 35px rgba(0,0,0,.45) !important;
-}
-.container .card h2,
-.container .card h3 {
-  color: #e8c957 !important;
-}
-.container .card h2 { font-size: 20px; line-height: 1.25; margin: 0 0 12px; }
-#notifications { color: #f3f3f3 !important; font-size: 14px; }
-#notifications > p { margin: 8px 0; overflow-wrap: anywhere; }
-.notification-item {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 8px !important;
-  margin: 0 0 8px !important;
-  padding: 10px !important;
-  background: #202025 !important;
-  color: #f5f5f5 !important;
-  border: 1px solid rgba(212,175,55,.3) !important;
-  border-radius: 10px !important;
-  box-shadow: 0 5px 16px rgba(0,0,0,.22) !important;
-}
-.notification-item.notification-unread {
-  background: linear-gradient(110deg,#29251a,#1d1d21) !important;
-  border-color: rgba(232,201,87,.8) !important;
-  box-shadow: inset 3px 0 #d4af37, 0 5px 16px rgba(0,0,0,.25) !important;
-}
-.notification-item:last-child { margin-bottom: 0 !important; }
-.notification-content { min-width: 0; flex: 1; font-size: 13px; overflow-wrap: anywhere; }
-.notification-content strong {
-  color: #f0d675 !important;
-  overflow-wrap: anywhere;
-}
-.notification-content p {
-  color: #f2f2f2 !important;
-  line-height: 1.35;
-  margin: 4px 0 !important;
-}
-.notification-content small {
-  color: #aaaab2 !important;
-  font-size: 11px !important;
-  line-height: 1.3;
-}
-.notification-item button,
-.container .card > div > button {
-  background: linear-gradient(135deg,#e7c64e,#c99e2b) !important;
-  color: #17130a !important;
-  border: 1px solid #f0d675 !important;
-  border-radius: 8px !important;
-  font-weight: 700 !important;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 6px 9px;
-  font-size: 12px;
-  line-height: 1.2;
-}
-.notification-item button { flex: 0 0 auto; max-width: 90px; white-space: normal; }
-.notification-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.notification-actions button { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
-.container button:focus-visible { outline: 2px solid #f0d675; outline-offset: 3px; }
-.notification-empty,
-.notification-error {
-  padding: 12px !important;
-  margin: 0 !important;
-  background: #202025 !important;
-  color: #f4f4f4 !important;
-  border: 1px solid rgba(212,175,55,.32) !important;
-  border-radius: 10px !important;
-}
-.notification-empty h3,
-.notification-error strong { color: #e8c957 !important; }
-.notification-empty p,
-.notification-error p { color: #bcbcc3 !important; line-height: 1.35; margin: 6px 0 0; overflow-wrap: anywhere; }
-.notification-empty h3 { font-size: 16px; margin: 8px 0 0; }
-@media (min-width: 769px) {
-  .container { max-width: 640px !important; margin: 20px auto !important; }
-  .container .card { padding: 16px !important; }
-  .container .card h2 { font-size: 22px; }
-  .notification-content { font-size: 14px; }
-  .notification-item button { max-width: none; }
-}
-@media (max-width: 600px) {
-  .container { margin: 12px auto !important; }
-  .notification-item { align-items: flex-start !important; }
-}
-</style>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>Notifications · BENEDICT</title>
+<link rel="stylesheet" href="/notifications-page.css?v=2">
+<script src="/mobile-foundation.js" defer></script>
 </head>
+<body data-page="notifications">
 
-<body>
-
-<header class="luxury-header">
-
-  <div class="logo">
-    <span class="gold">✦ BENEDICT ✦</span>
-  </div>
-
-  <nav class="main-nav">
-    <button onclick="window.location.href='/'">🏠 Home</button>
-    <button onclick="window.location.href='/search.html'">🔍 Search</button>
-    <button onclick="window.location.href='/stories.html'">📖 Stories</button>
-    <button onclick="window.location.href='/friends.html'">👥 Friends</button>
-    <button onclick="window.location.href='/myfriends.html'">🤝 My Friends</button>
-    <button onclick="window.location.href='/profile.html'">👤 Profile</button>
-    <button onclick="window.location.href='/notifications.html'">🔔 Alerts</button>
-    <button onclick="logout()">🚪 Logout</button>
-  </nav>
-
+<header class="nt-bar">
+  <button class="nt-icon" type="button" aria-label="Back"
+    onclick="history.length > 1 ? history.back() : (location.href='/')">
+    <svg viewBox="0 0 24 24" width="22" height="22">
+      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor"
+        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+  <h1>Notifications</h1>
+  <button class="nt-link" type="button" id="ntReadAll" disabled>Mark all read</button>
 </header>
 
-<div class="container">
+<nav class="nt-chips" role="tablist" aria-label="Filter notifications">
+  <button class="nt-chip is-active" data-filter="all" role="tab" aria-selected="true">
+    All <span data-count="all"></span>
+  </button>
+  <button class="nt-chip" data-filter="live" role="tab" aria-selected="false">
+    <i class="nt-live-dot"></i>Live <span data-count="live"></span>
+  </button>
+  <button class="nt-chip" data-filter="friends" role="tab" aria-selected="false">
+    Friends <span data-count="friends"></span>
+  </button>
+  <button class="nt-chip" data-filter="gifts" role="tab" aria-selected="false">
+    Gifts <span data-count="gifts"></span>
+  </button>
+</nav>
 
-  <div class="center">
-
-    <div class="card">
-
-      <h2>🔔 Notifications</h2>
-
-      <div id="notifications">
-        <p>Loading notifications...</p>
-      </div>
-
-      <div class="notification-actions">
-
-        <button onclick="loadNotifications()">
-          🔄 Refresh
-        </button>
-
-        <button onclick="markAllNotificationsRead()">
-          ✓ Mark all read
-        </button>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>
+<main class="nt-list" id="ntList" aria-live="polite">
+  <div class="nt-skel"></div>
+  <div class="nt-skel"></div>
+  <div class="nt-skel"></div>
+</main>
 
 <script src="/splash.js"></script>
 <script src="/app.js"></script>
-
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  loadNotifications();
-});
-</script>
-
+<script src="/notifications-page.js?v=2"></script>
 </body>
 </html>

@@ -1,0 +1,301 @@
+(function () {
+  "use strict";
+  if (!document.body.matches('[data-page="notifications"]')) return;
+
+  const token = typeof window.getToken === "function"
+    ? window.getToken()
+    : localStorage.getItem("token") || "";
+
+  const list = document.getElementById("ntList");
+  const readAllBtn = document.getElementById("ntReadAll");
+  let items = [];
+  let filter = "all";
+  const openGroups = {};
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+    })[c]);
+  }
+
+  function api(path, method) {
+    return fetch(path, {
+      method: method || "GET",
+      headers: { Authorization: "Bearer " + token }
+    }).then(async response => {
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Request failed");
+      return data;
+    });
+  }
+
+  function kind(note) {
+    const type = String(note.type || "").toLowerCase();
+    const message = String(note.message || "").toLowerCase();
+
+    if (/login|sign_?in|security/.test(type) ||
+        /sign-in|signed in|new login/.test(message)) return "security";
+    if (/live/.test(type)) return "live";
+    if (/gift/.test(type)) return "gifts";
+    if (/friend|follow/.test(type)) return "friends";
+    if (type === "message") return "message";
+    return "social";
+  }
+
+  function typeIcon(note) {
+    const type = String(note.type || "").toLowerCase();
+    if (type === "comment" || type === "message") return "💬";
+    if (type === "follow" || type === "friend_request" || type === "friend_accept") return "👥";
+    if (kind(note) === "live") return "🔴";
+    if (kind(note) === "gifts") return "🎁";
+    return "♥";
+  }
+
+  function relativeTime(value) {
+    const timestamp = new Date(value).getTime();
+    if (!Number.isFinite(timestamp)) return "";
+    const seconds = Math.max(1, (Date.now() - timestamp) / 1000);
+    if (seconds < 60) return "Just now";
+    if (seconds < 3600) return Math.floor(seconds / 60) + "m";
+    if (seconds < 86400) return Math.floor(seconds / 3600) + "h";
+    if (seconds < 604800) return Math.floor(seconds / 86400) + "d";
+    return new Date(value).toLocaleDateString(undefined, { month:"short", day:"numeric" });
+  }
+
+  function bucket(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "Earlier";
+    date.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.round((today - date) / 86400000);
+    return days <= 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? "This week" : "Earlier";
+  }
+
+  function avatar(note) {
+    if (kind(note) === "security") {
+      return '<div class="nt-av"><div class="nt-sys"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>';
+    }
+
+    const user = note.fromUser || {};
+    const username = user.username || "?";
+    const picture = user.profilePicture
+      ? '<img src="' + esc(user.profilePicture) + '" alt="" loading="lazy">'
+      : '<div class="nt-init">' + esc(username.charAt(0).toUpperCase()) + '</div>';
+
+    return '<div class="nt-av">' + picture +
+      '<span class="nt-badge">' + typeIcon(note) + '</span></div>';
+  }
+
+  function defaultText(note) {
+    const type = String(note.type || "").toLowerCase();
+
+    switch (type) {
+      case "reaction": return "liked your post";
+      case "comment": return "commented on your post";
+      case "follow": return "started following you";
+      case "friend_request": return "sent you a friend request";
+      case "friend_accept": return "accepted your friend request";
+      case "message": return "sent you a message";
+      default:
+        if (kind(note) === "live") return "is live now";
+        if (kind(note) === "security") return "Sign-in activity was detected on your account";
+        return note.message || "sent you a notification";
+    }
+  }
+
+  function row(note) {
+    const security = kind(note) === "security";
+    const username = note.fromUser && note.fromUser.username;
+    let message = defaultText(note);
+
+    // For unknown notification types, avoid repeating the sender's name.
+    if (!security && username && message === note.message) {
+      const prefix = new RegExp("^" + username.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s+", "i");
+      message = message.replace(prefix, "");
+    }
+
+    const who = security ? "" : "<b>" + esc(username || "Someone") + "</b> ";
+    return '<button type="button" class="nt-row' +
+      (note.read ? "" : " is-unread") + '" data-id="' + esc(note._id) + '">' +
+      avatar(note) +
+      '<div class="nt-body"><p class="nt-text">' + who + esc(message) +
+      '</p><div class="nt-time">' + relativeTime(note.createdAt) + '</div></div>' +
+      (note.read ? "" : '<span class="nt-dot" aria-label="Unread"></span>') +
+      '</button>';
+  }
+
+  function securityStack(group, key) {
+    const unread = group.some(note => !note.read);
+    const open = !!openGroups[key];
+    const count = group.length;
+    const label = count + (count === 1
+      ? " sign-in to your account was detected"
+      : " sign-ins to your account were detected");
+
+    return '<button type="button" class="nt-row' +
+      (unread ? " is-unread" : "") + '" data-stack="' + esc(key) + '">' +
+      avatar(group[0]) +
+      '<div class="nt-body"><p class="nt-text"><b>' + esc(label) +
+      '</b></p><div class="nt-time">Latest ' +
+      relativeTime(group[0].createdAt) + '</div></div>' +
+      '<span class="nt-chev">' + (open ? "▲" : "▼") + '</span></button>' +
+      '<div class="nt-sub' + (open ? " is-open" : "") + '">' +
+      group.map(row).join("") + '</div>';
+  }
+
+  function updateCounts() {
+    const counts = { all:items.length, live:0, friends:0, gifts:0 };
+    items.forEach(note => {
+      const category = kind(note);
+      if (Object.prototype.hasOwnProperty.call(counts, category)) counts[category]++;
+    });
+    Object.keys(counts).forEach(key => {
+      const element = document.querySelector('[data-count="' + key + '"]');
+      if (element) element.textContent = counts[key] || "";
+    });
+    readAllBtn.disabled = !items.some(note => !note.read);
+  }
+
+  function render() {
+    updateCounts();
+    const visible = items.filter(note => filter === "all" || kind(note) === filter);
+
+    if (!visible.length) {
+      const labels = {
+        all:"notifications", live:"LIVE alerts",
+        friends:"friend activity", gifts:"gifts"
+      };
+      list.innerHTML = '<div class="nt-empty"><div class="nt-sys">♧</div>' +
+        '<h3>No ' + labels[filter] + ' yet</h3>' +
+        '<p>When something happens, you’ll see it here.</p></div>';
+      return;
+    }
+
+    const groups = ["Today", "Yesterday", "This week", "Earlier"];
+    let html = "";
+
+    groups.forEach(groupName => {
+      const dated = visible.filter(note => bucket(note.createdAt) === groupName);
+      if (!dated.length) return;
+
+      html += '<div class="nt-group">' + groupName + '</div>';
+
+      // Collapse consecutive sign-in alerts into one expandable row.
+      for (let i = 0; i < dated.length;) {
+        if (kind(dated[i]) !== "security") {
+          html += row(dated[i++]);
+          continue;
+        }
+        const run = [dated[i]];
+        let j = i + 1;
+        while (j < dated.length && kind(dated[j]) === "security") {
+          run.push(dated[j++]);
+        }
+        html += run.length > 1
+          ? securityStack(run, groupName + ":" + dated[i]._id)
+          : row(dated[i]);
+        i = j;
+      }
+    });
+
+    list.innerHTML = html;
+  }
+
+  function toast(message) {
+    let element = document.querySelector(".nt-toast");
+    if (!element) {
+      element = document.createElement("div");
+      element.className = "nt-toast";
+      document.body.appendChild(element);
+    }
+    element.textContent = message;
+    element.classList.add("show");
+    clearTimeout(element._timer);
+    element._timer = setTimeout(() => element.classList.remove("show"), 2200);
+  }
+
+  function markRead(note) {
+    if (note.read) return Promise.resolve();
+    note.read = true;
+    render();
+    return api("/api/notifications/" + encodeURIComponent(note._id) + "/read", "PUT")
+      .catch(error => {
+        note.read = false;
+        render();
+        toast(error.message || "Couldn't update notification");
+        throw error;
+      });
+  }
+
+  list.addEventListener("click", event => {
+    const stack = event.target.closest("[data-stack]");
+    if (stack) {
+      const key = stack.getAttribute("data-stack");
+      openGroups[key] = !openGroups[key];
+      render();
+      return;
+    }
+
+    const element = event.target.closest(".nt-row[data-id]");
+    if (!element) return;
+
+    const note = items.find(item => String(item._id) === element.dataset.id);
+    if (!note) return;
+
+    markRead(note).then(() => {
+      if (typeof window.openNotificationTarget === "function") {
+        window.openNotificationTarget(note);
+      }
+    }).catch(() => {});
+  });
+
+  readAllBtn.addEventListener("click", () => {
+    const previous = items.map(note => note.read);
+    items.forEach(note => { note.read = true; });
+    render();
+
+    api("/api/notifications/read-all", "PUT")
+      .then(() => toast("All caught up"))
+      .catch(error => {
+        items.forEach((note, index) => { note.read = previous[index]; });
+        render();
+        toast(error.message || "Couldn't update notifications");
+      });
+  });
+
+  document.querySelectorAll(".nt-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      filter = chip.dataset.filter || "all";
+      document.querySelectorAll(".nt-chip").forEach(button => {
+        const active = button === chip;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      render();
+    });
+  });
+
+  // Replaces the old page renderer. app.js's existing newNotification
+  // socket listener calls loadNotifications(), so no second socket is needed.
+  window.loadNotifications = async function () {
+    if (!token) {
+      list.innerHTML = '<div class="nt-empty"><h3>Please sign in</h3></div>';
+      return;
+    }
+    list.innerHTML = '<div class="nt-skel"></div><div class="nt-skel"></div>';
+    try {
+      const data = await api("/api/notifications");
+      items = Array.isArray(data.notifications) ? data.notifications : [];
+      render();
+    } catch (error) {
+      list.innerHTML = '<div class="nt-empty"><h3>Couldn’t load notifications</h3>' +
+        '<p>' + esc(error.message) + '</p>' +
+        '<button type="button" id="ntRetry">Try again</button></div>';
+      const retry = document.getElementById("ntRetry");
+      if (retry) retry.addEventListener("click", window.loadNotifications);
+    }
+  };
+
+  window.loadNotifications();
+})();
