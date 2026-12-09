@@ -302,3 +302,17 @@ body[data-page="notifications"] .nt-toast.show {
     margin-right:auto;
   }
 }
+
+/* Friend request actions + LIVE/message polish */
+body[data-page="notifications"] .nt-req { align-items: flex-start; cursor: pointer; }
+body[data-page="notifications"] .nt-actions { display: flex; gap: 8px; margin-top: 9px; }
+body[data-page="notifications"] .nt-btn {
+  height: 32px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14); background: #1c1c22; color: #f4f4f5;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+}
+body[data-page="notifications"] .nt-btn--gold {
+  background: linear-gradient(135deg, #e8c957, #c99e2b); border-color: transparent; color: #15110a;
+}
+body[data-page="notifications"] .nt-btn:active { transform: scale(.97); }
+body[data-page="notifications"] .nt-btn:disabled { opacity: .5; }

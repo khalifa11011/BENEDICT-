@@ -12,6 +12,26 @@
   let filter = "all";
   const openGroups = {};
 
+  // Friend requests: senderId -> pending request id (GET /api/friends/requests)
+  let pendingBySender = {};
+  const resolved = {};   // senderId -> "accepted" | "rejected", answered on this page
+  let reqShown = {};     // reset every render so only the newest request gets buttons
+
+  function loadRequests() {
+    return api("/api/friends/requests").then(data => {
+      pendingBySender = {};
+      (Array.isArray(data) ? data : []).forEach(request => {
+        if (request && request.sender) {
+          pendingBySender[String(request.sender._id || request.sender)] = String(request._id);
+        }
+      });
+    }).catch(() => { pendingBySender = {}; });   // page still works without buttons
+  }
+
+  function senderId(note) {
+    return note && note.fromUser ? String(note.fromUser._id || note.fromUser.username || "") : "";
+  }
+
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, c => ({
       "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
@@ -104,7 +124,40 @@
     }
   }
 
+  function requestRow(note) {
+    const uid = esc(senderId(note));
+    return '<div class="nt-row nt-req' + (note.read ? "" : " is-unread") +
+      '" data-id="' + esc(note._id) + '" role="button" tabindex="0">' +
+      avatar(note) +
+      '<div class="nt-body"><p class="nt-text"><b>' + esc(note.fromUser.username || "Someone") +
+      '</b> sent you a friend request</p>' +
+      '<div class="nt-time">' + relativeTime(note.createdAt) + '</div>' +
+      '<div class="nt-actions">' +
+        '<button type="button" class="nt-btn nt-btn--gold" data-fr="accept" data-uid="' + uid + '">Confirm</button>' +
+        '<button type="button" class="nt-btn" data-fr="reject" data-uid="' + uid + '">Delete</button>' +
+      '</div></div></div>';
+  }
+
+  function messageStack(group) {
+    const first = group[0];
+    const unread = group.some(note => !note.read);
+    return '<button type="button" class="nt-row' + (unread ? " is-unread" : "") +
+      '" data-msg-group="' + group.map(note => esc(note._id)).join(",") + '">' +
+      avatar(first) +
+      '<div class="nt-body"><p class="nt-text"><b>' + esc(first.fromUser.username || "Someone") +
+      '</b> sent you ' + group.length + ' messages</p>' +
+      '<div class="nt-time">' + relativeTime(first.createdAt) + '</div></div>' +
+      (unread ? '<span class="nt-dot" aria-label="Unread"></span>' : "") +
+      '</button>';
+  }
+
   function row(note) {
+    const uid = senderId(note);
+    const type = String(note.type || "").toLowerCase();
+    if (type === "friend_request" && uid && pendingBySender[uid] && !reqShown[uid]) {
+      reqShown[uid] = true;
+      return requestRow(note);
+    }
     const security = kind(note) === "security";
     const username = note.fromUser && note.fromUser.username;
     let message = defaultText(note);
@@ -116,6 +169,9 @@
     }
 
     const who = security ? "" : "<b>" + esc(username || "Someone") + "</b> ";
+    if (type === "friend_request" && resolved[uid]) {
+      message = resolved[uid] === "accepted" ? "is now your friend" : "friend request deleted";
+    }
     return '<button type="button" class="nt-row' +
       (note.read ? "" : " is-unread") + '" data-id="' + esc(note._id) + '">' +
       avatar(note) +
@@ -158,6 +214,7 @@
   }
 
   function render() {
+    reqShown = {};
     updateCounts();
     const visible = items.filter(note => filter === "all" || kind(note) === filter);
 
@@ -183,6 +240,16 @@
 
       // Collapse consecutive sign-in alerts into one expandable row.
       for (let i = 0; i < dated.length;) {
+        // Collapse back-to-back messages from the same person into one row.
+        if (kind(dated[i]) === "message" && senderId(dated[i])) {
+          const sender = senderId(dated[i]);
+          let k = i + 1;
+          while (k < dated.length && kind(dated[k]) === "message" && senderId(dated[k]) === sender) k++;
+          const messages = dated.slice(i, k);
+          html += messages.length > 1 ? messageStack(messages) : row(dated[i]);
+          i = k;
+          continue;
+        }
         if (kind(dated[i]) !== "security") {
           html += row(dated[i++]);
           continue;
@@ -228,7 +295,55 @@
       });
   }
 
+  function openChat(note) {
+    if (typeof window.openNotificationTarget === "function") {
+      window.openNotificationTarget(note);
+    } else if (note.fromUser && note.fromUser._id) {
+      location.href = "/chat.html?user=" + encodeURIComponent(note.fromUser._id);
+    }
+  }
+
   list.addEventListener("click", event => {
+    // Confirm / Delete on a friend request
+    const action = event.target.closest("[data-fr]");
+    if (action) {
+      const uid = action.dataset.uid;
+      const requestId = pendingBySender[uid];
+      const choice = action.dataset.fr;   // "accept" or "reject"
+      if (!requestId) return;
+      const buttons = action.parentNode.querySelectorAll("button");
+      buttons.forEach(button => { button.disabled = true; });
+
+      api("/api/friends/" + choice + "/" + encodeURIComponent(requestId), "PUT")
+        .then(() => {
+          delete pendingBySender[uid];
+          resolved[uid] = choice === "accept" ? "accepted" : "rejected";
+          items.forEach(note => {
+            if (String(note.type).toLowerCase() === "friend_request" && senderId(note) === uid) {
+              markRead(note).catch(() => {});
+            }
+          });
+          render();
+          toast(choice === "accept" ? "Friend request accepted" : "Request deleted");
+        })
+        .catch(error => {
+          buttons.forEach(button => { button.disabled = false; });
+          toast(error.message || "Couldn't update. Try again.");
+        });
+      return;
+    }
+
+    // Grouped messages: mark all read, open the chat
+    const messageGroup = event.target.closest("[data-msg-group]");
+    if (messageGroup) {
+      const ids = messageGroup.dataset.msgGroup.split(",");
+      const group = items.filter(note => ids.includes(String(note._id)));
+      if (!group.length) return;
+      Promise.all(group.map(note => markRead(note).catch(() => {})))
+        .then(() => openChat(group[0]));
+      return;
+    }
+
     const stack = event.target.closest("[data-stack]");
     if (stack) {
       const key = stack.getAttribute("data-stack");
@@ -285,7 +400,7 @@
     }
     list.innerHTML = '<div class="nt-skel"></div><div class="nt-skel"></div>';
     try {
-      const data = await api("/api/notifications");
+      const [data] = await Promise.all([api("/api/notifications"), loadRequests()]);
       items = Array.isArray(data.notifications) ? data.notifications : [];
       render();
     } catch (error) {
