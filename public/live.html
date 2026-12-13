@@ -1325,32 +1325,7 @@ body {
 
 
 
-<style id="BENEDICT_LIVE_KEYBOARD_FIX">
-.live-dock {
-  transition: transform 0.18s ease-out;
-  will-change: transform;
-}
 
-.live-broadcast.keyboard-open .live-dock {
-  transform: translate3d(0, calc(-1 * var(--dock-lift, var(--keyboard-height, 0px))), 0);
-  background: rgba(0, 0, 0, 0.92);
-}
-
-.live-broadcast.keyboard-open .stage-wrapper.mode-guests {
-  transform: scale(var(--stage-scale, 1));
-  transform-origin: top center;
-}
-
-.live-broadcast.keyboard-open .comments-container {
-  padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
-}
-
-.live-broadcast.keyboard-open .stage-wrapper.mode-solo ~ .comments-container {
-  height: auto;
-  max-height: calc(100svh - var(--keyboard-height, 0px) - 120px);
-  padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
-}
-</style>
 
 <script src="/page-transitions.js?v=1" defer></script>
 </head>
@@ -1550,10 +1525,15 @@ body {
         <input class="dock-input" id="chatInput" placeholder="Type..." maxlength="300" autocomplete="off">
         <button type="submit" style="background:none;border:none;color:#ffd700;font-size:14px;cursor:pointer;">➤</button>
       </form>
+      <div class="live-emoji-strip" id="liveEmojiStrip" hidden>
+        <button type="button">😂</button><button type="button">😍</button><button type="button">🔥</button><button type="button">👏</button><button type="button">❤️</button><button type="button">😮</button><button type="button">🙏</button><button type="button">💯</button>
+      </div>
+      <button class="dock-btn typing-only typing-keep" id="dockEmojiBtn" title="Emoji" type="button">😊</button>
+      <button class="dock-btn heart typing-only typing-keep" id="dockHeartBtn" title="Like" type="button">♥</button>
       <button class="dock-btn" id="dockMicBtn" title="Mute/Unmute Mic" type="button">🎤</button>
       <button class="dock-btn" id="dockGuestBtn" title="Multi-Guest Layouts" type="button">👥</button>
       <button class="dock-btn gold" id="dockRoseBtn" title="Send Rose (1 Coin)" type="button">🌹</button>
-      <button class="dock-btn gold" id="dockGiftBtn" title="Gift Box" type="button">🎁</button>
+      <button class="dock-btn gold typing-keep" id="dockGiftBtn" title="Gift Box" type="button">🎁</button>
       <button class="dock-btn" id="dockShareBtn" title="Share Live" type="button">↗</button>
     </footer>
 
@@ -1758,18 +1738,9 @@ body {
 <script src="/socket.io/socket.io.js"></script>
 <script src="/livekit-client.js"></script>
 <script src="/prelive-studio/studio.js"></script>
-<script src="/live.js?v=20261130-1"></script>
+<script src="/live.js?v=20261213-typing"></script>
 
-<script>
-/* BENEDICT LIVE: initialize fixed stage height.
-   Keyboard movement is handled by the controller in live.js. */
-(function () {
-  const root = document.documentElement;
-  const fixedHeight = Math.max(window.innerHeight, root.clientHeight);
-  root.style.setProperty("--benedict-live-fixed-height", fixedHeight + "px");
-  root.style.setProperty("--benedict-keyboard-bottom", "0px");
-})();
-</script>
+
 
 <style>
 html {
@@ -1888,21 +1859,91 @@ body {
   transition: none !important;
 }
 
-/* Typing mode: expand input and temporarily hide action buttons. */
+/* BENEDICT LIVE TYPING DOCK
+   One keyboard mechanism: setupLiveKeyboardViewport() in live.js writes
+   --benedict-live-fixed-height (stable frame), --live-kb (keyboard height)
+   and --live-dock-h. Nothing else moves the dock, stage or comments. */
+.live-broadcast .live-dock {
+  transform: translate3d(0, calc(-1 * var(--live-kb, 0px)), 0);
+}
+
+/* Typing: full-width row = input + emoji + heart + gift */
 .live-broadcast.keyboard-open .live-dock {
   left: 0 !important;
   right: 0 !important;
+  height: auto !important;
+  min-height: 56px !important;
+  gap: 6px !important;
+  background: rgba(8, 8, 10, 0.97) !important;
+  border-top: 1px solid rgba(255, 215, 0, 0.14);
 }
-
+/* Keyboard covers the home indicator, so no safe-area gap above it */
+.live-broadcast.kb-visible .live-dock {
+  padding-bottom: 8px !important;
+}
+.live-broadcast.keyboard-open .dock-input-capsule {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.live-broadcast .live-dock .dock-btn.typing-only {
+  display: none !important;
+}
 .live-broadcast.keyboard-open .live-dock .dock-btn {
   display: none !important;
 }
-
-.live-broadcast.keyboard-open .dock-input-capsule {
-  flex: 1 1 100% !important;
-  width: 100% !important;
-  min-width: 0 !important;
+.live-broadcast.keyboard-open .live-dock .dock-btn.typing-keep {
+  display: flex !important;
 }
+.dock-btn.heart { color: #ff4d6d; }
+
+/* Guest stage height follows the stable LIVE frame, not the shrinking
+   viewport, so tiles never resize when the keyboard opens. */
+.live-broadcast .stage-wrapper.mode-guests {
+  height: calc(var(--benedict-live-fixed-height, 100vh) * 0.38);
+}
+
+/* Comments float over the lower stage, just above the input */
+.live-broadcast.keyboard-open .comments-container {
+  position: absolute !important;
+  left: 0 !important;
+  right: auto !important;
+  width: 78% !important;
+  max-width: 320px !important;
+  height: auto !important;
+  bottom: calc(var(--live-kb, 0px) + var(--live-dock-h, 56px)) !important;
+  padding: 0 12px 6px !important;
+  flex: none !important;
+  z-index: 30 !important;
+}
+.live-broadcast.keyboard-open .comments-scroll {
+  max-height: 170px;
+}
+
+/* Emoji strip sits on top of the typing dock */
+.live-emoji-strip {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(100% + 6px);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 18px;
+  background: rgba(14, 14, 18, 0.96);
+  border: 1px solid rgba(255, 215, 0, 0.22);
+}
+.live-emoji-strip[hidden] { display: none; }
+.live-emoji-strip button {
+  flex: 1;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+}
+.live-emoji-strip button:active { background: rgba(255, 215, 0, 0.14); }
 
 /* Keep existing guest tile dimensions/layout rules untouched. */
 .live-broadcast .stage-grid,

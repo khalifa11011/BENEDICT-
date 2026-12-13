@@ -2654,98 +2654,76 @@ $("chatSubmitForm").addEventListener("submit", (e) => {
 });
 
 
-// BENEDICT LIVE: Android keyboard viewport controller.
+// BENEDICT LIVE: keyboard + typing dock controller.
+// The only code that reacts to the on-screen keyboard. It keeps the LIVE
+// frame at a stable height, so the stage never shrinks or moves, and lifts
+// only the dock (and the comment overlay) by the measured keyboard height.
 function setupLiveKeyboardViewport() {
   const root = document.documentElement;
   const broadcast = document.getElementById("broadcastSection");
   const chatInput = document.getElementById("chatInput");
+  const dock = document.querySelector(".live-dock");
 
-  if (!broadcast || !chatInput) return;
+  if (!broadcast || !chatInput || !dock) return;
 
-  let baseHeight = window.innerHeight;
+  const MIN_KEYBOARD = 60; // smaller changes are browser toolbars, not keyboards
+  let frameHeight = 0;
   let vkHeight = 0;
-  let useEstimate = false;
+  let keyboardHeight = 0;
+  let keyboardWasVisible = false;
+  let frameTimer = 0;
+
+  const focused = () => document.activeElement === chatInput;
+
+  const setFrame = () => {
+    const h = Math.round(window.innerHeight || root.clientHeight || 0);
+    if (h <= 0) return;
+    frameHeight = h;
+    root.style.setProperty("--benedict-live-fixed-height", `${h}px`);
+  };
+
+  // Keyboard height: VirtualKeyboard API when available (Chrome/Edge with
+  // overlays-content), otherwise the part of the frame the visual viewport
+  // no longer shows. One number, applied in one place.
+  const measureKeyboard = () => {
+    const vv = window.visualViewport;
+    const vvBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const fromViewport = Math.max(0, Math.round(frameHeight - vvBottom));
+    const kb = Math.max(vkHeight, fromViewport);
+    return kb >= MIN_KEYBOARD ? kb : 0;
+  };
+
+  const apply = () => {
+    if (window.scrollY) window.scrollTo(0, 0);
+
+    keyboardHeight = measureKeyboard();
+    const visible = keyboardHeight > 0;
+
+    root.style.setProperty("--live-kb", `${keyboardHeight}px`);
+    broadcast.classList.toggle("kb-visible", visible);
+    broadcast.classList.toggle("keyboard-open", focused() || visible);
+    root.style.setProperty("--live-dock-h", `${dock.offsetHeight || 56}px`);
+
+    // Android back button hides the keyboard without blurring the input.
+    if (keyboardWasVisible && !visible && focused()) chatInput.blur();
+    keyboardWasVisible = visible;
+  };
+
+  // The frame height is only re-read while nobody is typing, after the
+  // viewport settles. This stops keyboard animations from being mistaken
+  // for a new screen size (the old "reopen" drift).
+  const onViewportChange = () => {
+    apply();
+    clearTimeout(frameTimer);
+    if (focused() || keyboardHeight > 0) return;
+    frameTimer = setTimeout(() => {
+      if (focused()) return;
+      setFrame();
+      apply();
+    }, 250);
+  };
 
   const vk = navigator.virtualKeyboard;
-
-  const resetScroll = () => {
-    if (window.scrollY || root.scrollTop || document.body.scrollTop) {
-      window.scrollTo(0, 0);
-      root.scrollTop = 0;
-      document.body.scrollTop = 0;
-    }
-  };
-
-  root.style.setProperty("--app-height", `${baseHeight}px`);
-
-  const fitGuestStage = (keyboardHeight) => {
-    const stage = document.getElementById("stageWrapper");
-
-    if (!stage || !stage.classList.contains("mode-guests") ||
-        keyboardHeight <= 0) {
-      root.style.setProperty("--stage-scale", "1");
-      return;
-    }
-
-    const dock = document.querySelector(".live-dock");
-    const dockHeight = dock ? dock.offsetHeight : 64;
-    const room = baseHeight - keyboardHeight - dockHeight - 6 -
-                 stage.offsetTop;
-    const stageHeight = stage.offsetHeight;
-
-    const scale = stageHeight > 0 && room < stageHeight
-      ? Math.max(0.5, room / stageHeight)
-      : 1;
-
-    root.style.setProperty("--stage-scale", scale.toFixed(3));
-  };
-
-  const estimateKeyboard = () => Math.round(baseHeight * 0.42);
-
-  const updateViewport = () => {
-    resetScroll();
-
-    const focused = document.activeElement === chatInput;
-    const vv = window.visualViewport;
-    const vvHeight = vv ? vv.height : window.innerHeight;
-    const vvTop = vv ? vv.offsetTop : 0;
-
-    const fromViewport = Math.round(baseHeight - vvHeight);
-    const fromWindow = Math.round(baseHeight - window.innerHeight);
-
-    let diff = Math.max(0, vkHeight, fromViewport, fromWindow);
-    let keyboardOpen = diff > 100;
-
-    if (keyboardOpen) useEstimate = false;
-
-    if (!keyboardOpen && focused && useEstimate) {
-      diff = estimateKeyboard();
-      keyboardOpen = true;
-    }
-
-    if (!keyboardOpen && !focused && window.innerHeight > 0) {
-      baseHeight = Math.max(window.innerHeight, Math.round(vvHeight));
-      root.style.setProperty("--app-height", `${baseHeight}px`);
-    }
-
-    const keyboardHeight = keyboardOpen ? diff : 0;
-
-    const visibleBottom = (vkHeight > 0 || useEstimate)
-      ? baseHeight - keyboardHeight
-      : Math.min(baseHeight, vvTop + vvHeight);
-
-    const lift = keyboardOpen
-      ? Math.max(0, Math.round(baseHeight - visibleBottom))
-      : 0;
-
-    broadcast.classList.toggle("keyboard-open", keyboardOpen || focused);
-
-    root.style.setProperty("--keyboard-height", `${keyboardHeight}px`);
-    root.style.setProperty("--dock-lift", `${lift}px`);
-
-    fitGuestStage(keyboardHeight);
-  };
-
   if (vk && "overlaysContent" in vk) {
     try {
       vk.overlaysContent = true;
@@ -2753,61 +2731,102 @@ function setupLiveKeyboardViewport() {
         const rect = (event && event.target && event.target.boundingRect)
           || vk.boundingRect;
         vkHeight = rect ? Math.round(rect.height) : 0;
-        updateViewport();
+        apply();
       });
     } catch (err) {
-      // Continue using visualViewport and window measurements.
+      vkHeight = 0; // visualViewport measurement still works
     }
   }
 
   if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", updateViewport);
-    window.visualViewport.addEventListener("scroll", updateViewport);
+    window.visualViewport.addEventListener("resize", onViewportChange);
+    window.visualViewport.addEventListener("scroll", apply);
   }
-
-  window.addEventListener("resize", updateViewport);
-  window.addEventListener("scroll", resetScroll);
-
+  window.addEventListener("resize", onViewportChange);
   window.addEventListener("orientationchange", () => {
-    setTimeout(() => {
-      baseHeight = window.innerHeight;
-      root.style.setProperty("--app-height", `${baseHeight}px`);
-      updateViewport();
-    }, 200);
+    if (focused()) chatInput.blur();
+    setTimeout(() => { setFrame(); apply(); }, 300);
   });
+
+  const scrollCommentsToEnd = () => {
+    const list = document.getElementById("commentsScroll");
+    if (list) list.scrollTop = list.scrollHeight;
+  };
 
   chatInput.addEventListener("focus", () => {
     broadcast.classList.add("keyboard-open");
-    useEstimate = false;
-
-    requestAnimationFrame(resetScroll);
-    [120, 250, 400, 700, 1000].forEach((delay) => {
-      setTimeout(updateViewport, delay);
-    });
-
-    setTimeout(() => {
-      if (document.activeElement !== chatInput) return;
-
-      const height = root.style.getPropertyValue("--keyboard-height").trim();
-      if (!height || height === "0px") {
-        useEstimate = true;
-        updateViewport();
-      }
-    }, 1200);
+    scrollCommentsToEnd();
+    // Some browsers report the keyboard a little after focus.
+    [80, 250, 500].forEach((delay) => setTimeout(apply, delay));
   });
 
   chatInput.addEventListener("blur", () => {
-    broadcast.classList.remove("keyboard-open");
-    useEstimate = false;
-    root.style.setProperty("--keyboard-height", "0px");
-    root.style.setProperty("--dock-lift", "0px");
-    root.style.setProperty("--stage-scale", "1");
-
-    requestAnimationFrame(resetScroll);
-    setTimeout(updateViewport, 150);
+    const strip = document.getElementById("liveEmojiStrip");
+    if (strip) strip.hidden = true;
+    // The dock follows the keyboard down via the measured height.
+    setTimeout(apply, 0);
   });
 
-  updateViewport();
+  // Typing buttons must not steal focus, otherwise the keyboard starts to
+  // close and the dock moves away from the finger before the tap lands.
+  const keepFocus = (event) => {
+    if (focused()) event.preventDefault();
+  };
+  dock.querySelectorAll(".typing-keep, button[type='submit'], .live-emoji-strip button")
+    .forEach((btn) => {
+      btn.addEventListener("pointerdown", keepFocus);
+      btn.addEventListener("mousedown", keepFocus);
+    });
+
+  const emojiBtn = document.getElementById("dockEmojiBtn");
+  const emojiStrip = document.getElementById("liveEmojiStrip");
+  if (emojiBtn && emojiStrip) {
+    emojiBtn.addEventListener("click", () => {
+      emojiStrip.hidden = !emojiStrip.hidden;
+    });
+    emojiStrip.addEventListener("click", (event) => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      const emoji = btn.textContent;
+      const max = Number(chatInput.maxLength) > 0 ? chatInput.maxLength : 300;
+      if (chatInput.value.length + emoji.length > max) return;
+      const start = chatInput.selectionStart ?? chatInput.value.length;
+      const end = chatInput.selectionEnd ?? chatInput.value.length;
+      chatInput.setRangeText(emoji, start, end, "end");
+      chatInput.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+
+  // Heart reuses the existing "liveLike" socket event (same as tap-to-like).
+  const heartBtn = document.getElementById("dockHeartBtn");
+  if (heartBtn) {
+    heartBtn.addEventListener("click", () => {
+      if (!currentRoom || !socket || !socket.connected) return;
+      socket.emit("liveLike", () => {});
+      const r = heartBtn.getBoundingClientRect();
+      const fx = document.createElement("div");
+      fx.className = "benedict-gold-like";
+      fx.textContent = "B";
+      fx.setAttribute("aria-hidden", "true");
+      fx.style.left = `${r.left + r.width / 2}px`;
+      fx.style.top = `${r.top}px`;
+      document.body.appendChild(fx);
+      const remove = () => fx.remove();
+      fx.addEventListener("animationend", remove, { once: true });
+      setTimeout(remove, 1200);
+    });
+  }
+
+  // Gift keeps its existing click handler; just close the keyboard first.
+  const giftBtn = document.getElementById("dockGiftBtn");
+  if (giftBtn) {
+    giftBtn.addEventListener("click", () => {
+      if (focused()) chatInput.blur();
+    });
+  }
+
+  setFrame();
+  apply();
 }
 
 window.addEventListener("pagehide", stopLocalMedia);
