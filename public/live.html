@@ -2,100 +2,2710 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
+<link rel="manifest" href="/benedict-live.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+<meta name="theme-color" content="#000000">
 <title>BENEDICT Live</title>
 <link rel="stylesheet" href="/style.css?v=5">
+<link rel="stylesheet" href="/prelive-studio/studio.css">
 <style>
-:root{color-scheme:dark;--gold:#d4af37;--bg:#090909;--panel:#151515;--muted:#aaa}
-body{margin:0;background:var(--bg);color:#f7f3e8;font-family:Arial,sans-serif}
-.live-wrap{max-width:1000px;margin:auto;padding:18px 14px 100px}
-.live-top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #39301b;padding:10px 0 18px}
-.live-brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:22px}
-.live-brand small{display:block;font-size:10px;letter-spacing:3px;color:#eee;margin-top:5px}
-.live-back,.live-btn{border:1px solid var(--gold);border-radius:10px;padding:11px 14px;background:#17140b;color:var(--gold);font-weight:bold;cursor:pointer}
-.live-btn.primary{background:var(--gold);color:#111}
-.live-btn:disabled{opacity:.45;cursor:not-allowed}
-.live-heading{font-size:25px;margin:24px 0 6px}
-.live-sub{color:var(--muted);line-height:1.5;margin:0 0 18px}
-.live-status{padding:10px 12px;border:1px solid #3a3320;border-radius:10px;color:#d9c783;background:#111;margin:15px 0}
-.live-create,.live-stage,.live-chat,.live-room{background:var(--panel);border:1px solid #332b18;border-radius:15px;padding:16px;margin:14px 0}
-.live-create label{display:block;color:#ddd;font-size:13px;margin-bottom:8px}
-.live-create input,.live-chat input{width:100%;box-sizing:border-box;background:#090909;border:1px solid #49402a;border-radius:9px;color:#fff;padding:13px;font-size:16px;margin-bottom:12px}
-.live-actions{display:flex;flex-wrap:wrap;gap:9px}
-.live-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px}
-.live-section-title h2{font-size:19px}
-.live-room-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.live-room{margin:0;padding:15px}
-.live-live{color:#ff6262;font-size:11px;font-weight:bold;letter-spacing:1px}
-.live-room h3{overflow-wrap:anywhere;margin:10px 0}
-.live-meta{color:#aaa;font-size:13px;margin:8px 0 14px}
-.live-stage{min-height:180px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:radial-gradient(ellipse at center,#28210e,#0b0b0b 70%);gap:10px}
-.live-orb{width:64px;height:64px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:26px}
-.live-chat{display:none}
-.live-chat-log{height:190px;overflow-y:auto;background:#0b0b0b;border-radius:9px;padding:10px;margin:12px 0}
-.live-message{font-size:14px;line-height:1.45;margin:7px 0;overflow-wrap:anywhere}
-.live-message strong{color:var(--gold)}
-.live-chat-form{display:flex;gap:8px}
-.live-chat-form input{margin:0;min-width:0}
-.live-notice{color:#aaa;font-size:12px;line-height:1.5;margin-top:14px}
-@media(max-width:480px){.live-wrap{padding:12px 10px 90px}.live-heading{font-size:22px}.live-create,.live-stage,.live-chat{padding:13px}.live-back,.live-btn{padding:10px 11px}}
+:root {
+  --gold: #d4af37;
+  --gold-glow: rgba(212, 175, 55, 0.4);
+  --bg: #000000;
+  --tile-bg: #22242a;
+  --tile-empty: #17181c;
+  --speaker-cyan: #00f2fe;
+  --text-main: #ffffff;
+  --text-muted: #8e8e93;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  margin: 0;
+  padding: 0;
+}
+body {
+  background: #000000;
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+  user-select: none;
+}
+.live-app {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  background: #000000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* LOBBY / PRE-JOIN VIEW */
+.live-lobby {
+  padding: 24px 18px calc(40px + env(safe-area-inset-bottom, 0px));
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.lobby-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #292416;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+.lobby-brand {
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--gold);
+  font-size: 20px;
+}
+.lobby-brand small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #bbb;
+  margin-top: 4px;
+}
+.lobby-btn {
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 8px 14px;
+  background: #17140b;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.lobby-btn.primary {
+  background: var(--gold);
+  color: #111;
+  border: none;
+}
+.lobby-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.lobby-create-card {
+  background: #121316;
+  border: 1px solid #2e2818;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 24px;
+}
+.lobby-input {
+  width: 100%;
+  background: #080808;
+  border: 1px solid #3d351f;
+  border-radius: 10px;
+  color: #fff;
+  padding: 13px 14px;
+  font-size: 15px;
+  margin: 8px 0 14px;
+  outline: none;
+}
+.lobby-input:focus {
+  border-color: var(--gold);
+}
+.lobby-rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+.room-card {
+  background: #141518;
+  border: 1px solid #26272b;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.room-live-badge {
+  color: #ff3b30;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+.room-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #eee;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.room-viewers {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+/* =======================================================
+   TIKTOK LIVE BROADCAST STAGE
+   ======================================================= */
+.live-broadcast {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #000;
+}
+
+/* TOP STATUS BAR */
+.live-top-bar {
+  position: absolute;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  height: 64px;
+  padding: 8px 12px 6px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  z-index: 30;
+  pointer-events: none;
+}
+.live-top-bar * {
+  pointer-events: auto;
+}
+.host-pill-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.host-capsule {
+  display: flex;
+  align-items: center;
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 3px 10px 3px 3px;
+  gap: 8px;
+}
+.host-avatar-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+}
+.host-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2b2c30;
+  display: block;
+}
+.host-mic-badge {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 13px;
+  height: 13px;
+  background: #ff3b30;
+  border: 1.5px solid #000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  color: #fff;
+}
+.host-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 60px;
+}
+.host-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.1;
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.host-diamonds {
+  font-size: 10px;
+  color: #ffd700;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.host-join-btn {
+  background: #ff5e00;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.host-join-btn:hover {
+  background: #ff701e;
+}
+.league-badge {
+  align-self: flex-start;
+  background: rgba(26, 27, 32, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #d8d8de;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.top-right-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.top-right-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.viewer-avatars {
+  display: flex;
+  align-items: center;
+}
+.viewer-mini-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid #000;
+  margin-left: -7px;
+  background: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+}
+.viewer-mini-avatar:first-child {
+  margin-left: 0;
+}
+.viewer-mini-avatar.rank-1 { background: #ffd700; color: #111; }
+.viewer-mini-avatar.rank-2 { background: #c0c0c0; color: #111; }
+.viewer-mini-avatar.rank-3 { background: #cd7f32; color: #fff; }
+
+.viewer-count-pill {
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.icon-btn-round {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(18, 19, 22, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mission-badge {
+  background: rgba(26, 27, 32, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #e0e0e0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* =======================================================
+   MULTI-GUEST STAGE CONTAINER
+   ======================================================= */
+.stage-wrapper {
+  position: relative;
+  width: 100%;
+  transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+  z-index: 10;
+}
+
+/* SOLO MODE: Full screen background video */
+.stage-wrapper.mode-solo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  z-index: 1;
+}
+.stage-wrapper.mode-solo .stage-grid {
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  gap: 0;
+}
+.stage-wrapper.mode-solo .tile-slot {
+  border-radius: 0;
+  background: #0a0a0c;
+}
+
+/* MULTI-GUEST MODE: Compact upper stage */
+.stage-wrapper.mode-guests {
+  margin-top: calc(124px + env(safe-area-inset-top, 0px));
+  height: 38vh;
+  max-height: 340px;
+  min-height: 220px;
+  padding: 4px 6px;
+  flex-shrink: 0;
+}
+.stage-wrapper.mode-guests .stage-grid {
+  height: 100%;
+  width: 100%;
+}
+
+/* 9 LAYOUT DEFINITIONS */
+.stage-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+/* 1. Grid 9 (3x3) - EXACT MATCH FOR TIKTOK SCREENSHOT */
+.stage-grid.layout-grid-9 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 6px;
+}
+
+/* 2. Grid 6 (3x2) */
+.stage-grid.layout-grid-6 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+}
+
+/* 3. Grid 4 (2x2) */
+.stage-grid.layout-grid-4 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 6px;
+}
+
+/* 4. Grid 3 (1 Top Host + 2 Bottom Guests) */
+.stage-grid.layout-grid-3 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: 1.4fr 1fr;
+  gap: 6px;
+}
+.stage-grid.layout-grid-3 .tile-slot[data-slot="0"] {
+  grid-column: span 2;
+}
+
+/* 5. Panel (1 Host Left 67% + Vertical Stack Right 33%) */
+.stage-grid.layout-panel {
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  gap: 4px;
+}
+.stage-grid.layout-panel .tile-slot[data-slot="0"] {
+  grid-row: 1 / span 4;
+  grid-column: 1;
+  border-radius: 10px;
+  height: 100%;
+}
+.stage-grid.layout-panel .tile-slot:not([data-slot="0"]) {
+  aspect-ratio: 1 / 0.95;
+  border-radius: 8px;
+}
+
+/* 6. Spotlight (1 Hero Top + Bottom Horizontal Strip) */
+.stage-grid.layout-spotlight {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 2.2fr 1fr;
+  gap: 6px;
+}
+.stage-grid.layout-spotlight .tile-slot[data-slot="0"] {
+  grid-column: span 4;
+}
+
+/* 7. Side-by-Side (1v1 Battle / PK) */
+.stage-grid.layout-battle {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 4px;
+}
+
+/* 8. Top-Bottom (2-Seat Vertical Split) */
+.stage-grid.layout-top-bottom {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+}
+
+/* 9. Solo (Single Host) */
+.stage-grid.layout-solo {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  gap: 0;
+}
+
+/* TILE SLOT COMPONENT */
+.tile-slot {
+  position: relative;
+  background: var(--tile-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  transition: border 0.15s ease, box-shadow 0.15s ease;
+}
+.tile-slot.speaking {
+  border: 2px solid var(--speaker-cyan) !important;
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.5) !important;
+}
+.tile-slot video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.tile-avatar-center {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #33363e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.stage-grid.layout-grid-9 .tile-avatar-center {
+  width: 42px;
+  height: 42px;
+  font-size: 16px;
+}
+.stage-grid.layout-battle .tile-avatar-center,
+.stage-grid.layout-panel .tile-slot[data-slot="0"] .tile-avatar-center {
+  width: 72px;
+  height: 72px;
+  font-size: 26px;
+}
+
+/* Tile Badges */
+.tile-badge-top-left {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tile-host-tag {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.tile-level-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0088ff;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+}
+.tile-diamond-icon {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  font-size: 11px;
+  z-index: 5;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.8));
+}
+.tile-name-pill {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  z-index: 5;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  border-radius: 10px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.tile-name-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tile-mic-status {
+  font-size: 9px;
+  color: #ff3b30;
+  flex-shrink: 0;
+}
+
+/* Empty Invite Tile */
+.tile-empty {
+  background: var(--tile-empty);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  flex-direction: column;
+  gap: 3px;
+  color: #71727a;
+}
+.tile-empty:active {
+  background: #202227;
+}
+.tile-empty-plus {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+}
+.tile-empty-text {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* PK BATTLE BAR */
+.pk-bar-container {
+  display: none;
+  width: 100%;
+  height: 18px;
+  background: #111;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 4px;
+  border-radius: 9px;
+}
+.pk-active .pk-bar-container {
+  display: flex;
+}
+.pk-bar-left {
+  height: 100%;
+  background: linear-gradient(90deg, #ff2a54, #ff5e00);
+  width: 50%;
+  transition: width 0.3s;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+.pk-bar-right {
+  height: 100%;
+  background: linear-gradient(90deg, #0088ff, #00f2fe);
+  width: 50%;
+  transition: width 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+/* =======================================================
+   COMMENTS & ACTIVITY SECTION
+   ======================================================= */
+.comments-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 12px 68px;
+  z-index: 20;
+  pointer-events: none;
+}
+.comments-scroll {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 15%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%);
+}
+.comments-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* SOLO MODE OVERLAY FOR COMMENTS */
+.stage-wrapper.mode-solo ~ .comments-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 320px;
+  height: 260px;
+  padding-bottom: 70px;
+}
+
+/* Individual Comment Line */
+.comment-item {
+  display: inline-flex;
+  align-items: flex-start;
+  background: rgba(15, 16, 20, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 4px 10px;
+  max-width: 90%;
+  font-size: 12px;
+  line-height: 1.35;
+  animation: commentFadeIn 0.2s ease;
+  word-break: break-word;
+}
+@keyframes commentFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.comment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #1877f2;
+  border-radius: 8px;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #fff;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.comment-badge.rank-1 {
+  background: #ff3b30;
+}
+.comment-username {
+  font-weight: 700;
+  color: #a0a6b5;
+  margin-right: 5px;
+}
+.comment-text {
+  color: #ffffff;
+}
+.comment-system {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffd700;
+  font-style: italic;
+  font-size: 11px;
+}
+
+/* FLOATING GIFT ANIMATION CONTAINER */
+.gift-fly-container {
+  position: absolute;
+  top: 25%;
+  left: 12px;
+  z-index: 40;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gift-banner {
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.85), rgba(20, 20, 20, 0.9));
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 4px 14px 4px 6px;
+  color: #fff;
+  gap: 8px;
+  animation: giftSlideIn 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+@keyframes giftSlideIn {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.gift-banner-icon {
+  font-size: 24px;
+}
+.gift-banner-info strong {
+  font-size: 12px;
+  display: block;
+}
+.gift-banner-info span {
+  font-size: 10px;
+  color: #f7e6a1;
+}
+
+/* =======================================================
+   BOTTOM FLOATING ACTION DOCK
+   ======================================================= */
+.live-dock {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 64px;
+  min-height: 64px;
+  display: flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  padding: 8px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0) 100%);
+  z-index: 999 !important;
+  gap: 8px;
+}
+.dock-input-capsule {
+  flex: 1;
+  background: rgba(30, 31, 36, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  height: 38px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8e8e93;
+}
+.dock-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-size: 13px;
+}
+.dock-input::placeholder {
+  color: #8e8e93;
+}
+.dock-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(30, 31, 36, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.1s;
+}
+.dock-btn:active {
+  transform: scale(0.92);
+}
+.dock-btn.gold {
+  color: var(--gold);
+}
+.dock-btn.active {
+  background: var(--gold);
+  color: #111;
+}
+
+/* =======================================================
+   BOTTOM SHEETS / DRAWERS (LAYOUTS, GUESTS, GIFTS)
+   ======================================================= */
+.live-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  display: none;
+  align-items: flex-end;
+}
+.live-sheet-backdrop.open {
+  display: flex;
+}
+.live-sheet {
+  width: 100%;
+  max-height: 80vh;
+  background: #17181c;
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid #2e2f36;
+  padding: 16px 18px calc(30px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  animation: sheetSlideUp 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+@keyframes sheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: #44464f;
+  margin: 0 auto 14px;
+}
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.sheet-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+}
+.sheet-close {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.guest-panel-section { margin: 0 0 16px; }
+.guest-panel-section h4 {
+  margin: 0 0 8px;
+  color: #ffd700;
+  font-size: 13px;
+  font-weight: 700;
+}
+.guest-panel-list { display:flex; flex-direction:column; gap:8px; }
+.guest-panel-row {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:8px; background:#22242a; padding:9px 11px; border-radius:11px;
+}
+.guest-panel-person { display:flex;align-items:center;gap:9px;min-width:0; }
+.guest-panel-avatar {
+  width:32px;height:32px;border-radius:50%;object-fit:cover;
+  background:#34343a;display:flex;align-items:center;justify-content:center;
+  color:#ffd700;font-weight:700;flex-shrink:0;
+}
+.guest-panel-name {
+  font-size:12px;font-weight:600;color:#eee;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+}
+.guest-panel-sub { font-size:10px;color:#85858c;margin-top:2px; }
+.guest-panel-empty { font-size:12px;color:#777;padding:5px 2px; }
+.guest-panel-actions { display:flex;gap:6px;flex-shrink:0; }
+
+
+/* Layout Selector Cards inside Sheet */
+.layout-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.layout-card {
+  background: #22242a;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.layout-card.selected {
+  border-color: var(--gold);
+  background: #2a2820;
+}
+.layout-icon-box {
+  width: 44px;
+  height: 38px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  display: grid;
+  padding: 2px;
+  gap: 2px;
+  background: #151619;
+}
+.layout-card.selected .layout-icon-box {
+  border-color: var(--gold);
+}
+.layout-card span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #ddd;
+}
+
+/* Layout Mini-Icons inside Box */
+.icon-grid-9 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.icon-grid-9 div, .icon-grid-6 div, .icon-grid-4 div, .icon-grid-3 div, .icon-panel div, .icon-spotlight div, .icon-battle div, .icon-solo div {
+  background: #555;
+  border-radius: 1px;
+}
+.icon-grid-6 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+.icon-grid-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+.icon-battle { grid-template-columns: 1fr 1fr; }
+.icon-panel { grid-template-columns: 2fr 1fr; grid-template-rows: repeat(3, 1fr); }
+.icon-panel div:first-child { grid-row: span 3; background: var(--gold); }
+.icon-spotlight { grid-template-columns: repeat(3, 1fr); grid-template-rows: 2fr 1fr; }
+.icon-spotlight div:first-child { grid-column: span 3; background: var(--gold); }
+.icon-solo { grid-template-columns: 1fr; }
+.icon-solo div { background: var(--gold); }
+
+/* Gift Drawer */
+.gift-wallet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #22242a;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+}
+.gift-coins {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffd700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.recharge-btn {
+  background: var(--gold);
+  color: #111;
+  border: none;
+  border-radius: 14px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gift-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.gift-card {
+  background: #202227;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 12px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.gift-card:active {
+  transform: scale(0.95);
+  border-color: var(--gold);
+}
+.gift-emoji {
+  font-size: 28px;
+}
+.gift-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: #eee;
+}
+.gift-cost {
+  font-size: 10px;
+  font-weight: 700;
+  color: #ffd700;
+}
+
+/* Coin Packages Modal */
+.coin-packages-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.package-card {
+  background: #22242a;
+  border: 1px solid #333640;
+  border-radius: 12px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  position: relative;
+}
+.package-card.popular {
+  border-color: var(--gold);
+}
+.package-card:hover {
+  background: #2b2e36;
+}
+.package-coins {
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffd700;
+}
+.package-price {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #111;
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+
+
+/* BENEDICT LIVE: FIXED VIEWPORT / PREVENT PAGE SCROLL */
+html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.live-app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.live-broadcast {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Only designated inner panels may scroll */
+.comments-scroll,
+.live-sheet,
+.live-lobby {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fix hidden screen visibility */
+[hidden] { display: none !important; }
+
+
+/* BENEDICT LIVE — Host Profile sheet positioning fix */
+#hostProfileBackdrop {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:120 !important;
+  align-items:flex-end !important;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom, 0px));
+  box-sizing:border-box;
+}
+#hostProfileBackdrop .live-sheet {
+  width:100%;
+  max-height: min(55vh, 440px) !important;
+  overflow-y:auto !important;
+  padding-bottom:22px !important;
+  border-radius:20px 20px 0 0;
+}
+#hostProfileBackdrop .host-profile-card {
+  margin-bottom:12px;
+}
+#hostProfileBackdrop .gallery-entry {
+  margin-top:0;
+  margin-bottom:4px;
+}
+
+/* BENEDICT LIVE - Host profile and Gift Gallery */
+.host-capsule { cursor:pointer; }
+.host-capsule #topActionBtn { cursor:pointer; }
+.host-profile-card {
+  display:flex;align-items:center;gap:13px;padding:14px;
+  background:linear-gradient(135deg,#242018,#17181c);
+  border:1px solid rgba(212,175,55,.28);border-radius:15px;
+}
+.host-profile-card img {
+  width:52px;height:52px;border-radius:50%;object-fit:cover;
+  border:2px solid #c9a646;background:#292929;
+}
+.host-profile-card-name {color:#fff;font-weight:800;font-size:15px;}
+.host-profile-card-sub {color:#b8a56f;font-size:11px;margin-top:4px;}
+.gallery-entry {
+  width:100%;display:flex;align-items:center;gap:12px;
+  margin-top:12px;padding:13px;background:#222126;
+  border:1px solid rgba(212,175,55,.25);border-radius:13px;
+  color:#fff;text-align:left;cursor:pointer;
+}
+.gallery-entry-icon {
+  width:42px;height:42px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;background:#332b18;
+  color:#e4c46a;font-size:22px;flex-shrink:0;
+}
+.gallery-entry-main {flex:1;min-width:0;}
+.gallery-entry-title {font-size:13px;font-weight:800;}
+.gallery-entry-sub {font-size:11px;color:#aaa;margin-top:4px;}
+.gallery-entry-arrow {color:#d6b65d;font-size:20px;}
+.gallery-summary {
+  background:#211e18;border:1px solid rgba(212,175,55,.22);
+  border-radius:13px;padding:12px;margin-bottom:15px;
+}
+.gallery-summary-top {display:flex;justify-content:space-between;gap:8px;align-items:center;}
+.gallery-league {color:#e5c56d;font-size:13px;font-weight:800;}
+.gallery-count {color:#ddd;font-size:11px;}
+.gallery-progress-track {
+  height:6px;border-radius:8px;background:#393939;margin-top:11px;overflow:hidden;
+}
+.gallery-progress-fill {
+  height:100%;background:linear-gradient(90deg,#9c7628,#f3d77d);
+  border-radius:8px;
+}
+.gallery-shelf {margin:0 0 22px;}
+.shelf-header {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-bottom:10px;padding:0 4px;
+}
+.shelf-title-wrap {display:flex;align-items:center;gap:8px;min-width:0;}
+.shelf-pip {
+  width:6px;height:6px;flex-shrink:0;border-radius:50%;
+  background:#f5c042;box-shadow:0 0 8px #f5c042;
+}
+.shelf-title {
+  margin:0;color:#f7f4eb;font-size:12px;font-weight:800;
+  letter-spacing:.45px;text-transform:uppercase;
+}
+.shelf-counter {
+  flex-shrink:0;padding:4px 9px;border-radius:12px;
+  color:#e6c66e;font-size:10px;font-weight:800;
+  background:rgba(212,175,55,.09);
+  border:1px solid rgba(212,175,55,.3);
+}
+.shelf-recess {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;padding:14px 9px 17px;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0%,#29251b 0%,#171719 58%,#101012 100%);
+  border:1px solid rgba(212,175,55,.17);
+  box-shadow:inset 0 5px 18px rgba(0,0,0,.72),inset 0 0 0 1px rgba(255,255,255,.018);
+}
+.pedestal-tile {
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  min-width:0;overflow:hidden;padding:12px 5px 10px;border-radius:13px;
+  text-align:center;background:linear-gradient(160deg,#29282a,#1b1b1e 75%);
+  border:1px solid rgba(255,255,255,.075);
+  box-shadow:0 5px 12px rgba(0,0,0,.3);
+}
+.pedestal-tile.is-unlocked {
+  background:linear-gradient(155deg,#342b19,#25221b 72%);
+  border-color:rgba(218,179,73,.7);
+  box-shadow:0 0 13px rgba(220,180,65,.13),inset 0 0 12px rgba(220,180,65,.055);
+}
+.pedestal-tile.is-locked {opacity:.57;filter:grayscale(.55);}
+.spotlight {
+  position:absolute;top:5px;left:50%;width:76px;height:76px;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,211,103,.17) 0%,rgba(255,194,65,.055) 42%,transparent 72%);
+}
+.gift-visual {
+  position:relative;display:flex;align-items:center;justify-content:center;
+  width:100%;height:66px;flex-shrink:0;
+}
+.gift-icon {
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
+  width:48px;height:48px;font-size:36px;line-height:1;
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));
+  transform:translateY(-3px);
+}
+.pedestal-base {
+  position:absolute;z-index:1;bottom:3px;left:50%;
+  width:49px;height:9px;transform:translateX(-50%);
+  border-radius:50%;
+  background:radial-gradient(ellipse,#f3d47c 0%,#9b722b 43%,rgba(155,114,43,0) 76%);
+  box-shadow:0 0 10px rgba(236,190,78,.35);
+}
+.is-locked .pedestal-base {
+  background:radial-gradient(ellipse,#777 0%,#444 43%,rgba(68,68,68,0) 76%);
+  box-shadow:none;
+}
+.pedestal-meta {position:relative;z-index:2;width:100%;min-width:0;}
+.gift-name {
+  color:#f1eee7;font-size:10px;font-weight:800;line-height:1.3;
+  margin-top:5px;overflow-wrap:anywhere;
+}
+.gift-price {color:#e5c16a;font-size:9px;font-weight:700;margin-top:4px;}
+.gift-progress {color:#aaa;font-size:9px;margin-top:5px;}
+.collect-tag {
+  position:absolute;z-index:3;top:5px;right:4px;
+  padding:3px 4px;border-radius:5px;
+  color:#17130a;background:linear-gradient(90deg,#b88b32,#f3d77d);
+  font-size:6px;font-weight:900;letter-spacing:.2px;
+}
+.lock-indicator {
+  position:absolute;z-index:3;top:5px;right:6px;
+  font-size:11px;opacity:.85;
+}
+.gallery-supporter {
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  color:#e3c66f;font-size:8px;line-height:1.2;margin-top:6px;
+  overflow-wrap:anywhere;word-break:break-word;
+}
+.gallery-supporter img {
+  width:17px;height:17px;flex-shrink:0;border-radius:50%;
+  object-fit:cover;vertical-align:middle;
+}
+.gift-gallery-scroll-area {
+  max-height:72vh;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:12px 12px calc(112px + env(safe-area-inset-bottom,24px));
+  scroll-padding-bottom:125px;
+}
+.gallery-footer {
+  color:#858585;font-size:10px;text-align:center;margin-top:15px;
+}
+
 </style>
+
+
+
+
+
+
+<style id="BENEDICT_LIVE_KEYBOARD_FIX">
+.live-dock {
+  transition: transform 0.18s ease-out;
+  will-change: transform;
+}
+
+.live-broadcast.keyboard-open .live-dock {
+  transform: translate3d(0, calc(-1 * var(--dock-lift, var(--keyboard-height, 0px))), 0);
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.live-broadcast.keyboard-open .stage-wrapper.mode-guests {
+  transform: scale(var(--stage-scale, 1));
+  transform-origin: top center;
+}
+
+.live-broadcast.keyboard-open .comments-container {
+  padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
+}
+
+.live-broadcast.keyboard-open .stage-wrapper.mode-solo ~ .comments-container {
+  height: auto;
+  max-height: calc(100svh - var(--keyboard-height, 0px) - 120px);
+  padding-bottom: calc(var(--keyboard-height, 0px) + 60px) !important;
+}
+</style>
+
+<script src="/page-transitions.js?v=1" defer></script>
 </head>
 <body>
-<main class="live-wrap">
-  <header class="live-top">
-    <div class="live-brand">BENEDICT<small>LIVE · CONNECT IN REAL TIME</small></div>
-    <button class="live-back" id="backBtn" type="button">← Back</button>
+<div class="live-app">
+
+  <!-- BENEDICT LIVE STUDIO ENTRY -->
+  <main id="studioScreen" class="live-studio-entry">
+    <div id="benedict-prelive" class="bp-studio" aria-label="BENEDICT LIVE setup">
+
+  <video class="bp-preview" data-bp-preview autoplay playsinline muted></video>
+  <div class="bp-shade"></div>
+
+  <header class="bp-top">
+    <button class="bp-icon-btn" type="button" data-bp-action="close" aria-label="Close">×</button>
+
+    <div class="bp-host">
+      <span class="bp-avatar">B</span>
+      <span class="bp-host-info">
+        <strong>BENEDICT</strong>
+        <small>LIVE BROADCAST</small>
+      </span>
+    </div>
+
+    <button class="bp-icon-btn bp-title-icon" type="button" data-bp-action="title" aria-label="Edit title">✎</button>
   </header>
 
-  <h1 class="live-heading">Go live. Bring people together.</h1>
-  <p class="live-sub">Start a room, welcome viewers, share comments and reactions.</p>
-  <div class="live-status" id="liveStatus" role="status">Connecting securely to BENEDICT Live…</div>
+  <div class="bp-status" data-bp-status>Preparing camera…</div>
 
-  <section class="live-create">
-    <label for="liveTitle">Your live title</label>
-    <input id="liveTitle" maxlength="80" placeholder="What are you going live about?" autocomplete="off">
-    <div class="live-actions">
-      <button class="live-btn primary" id="startBtn" type="button" disabled>● Go Live</button>
-      <button class="live-btn" id="refreshBtn" type="button">Refresh rooms</button>
+  <nav class="bp-tools" aria-label="Broadcast tools">
+    <button type="button" data-bp-action="flip">
+      <span class="bp-tool-icon">↻</span>
+      <small>Flip</small>
+    </button>
+
+    <button type="button" data-bp-action="beautify">
+      <span class="bp-tool-icon">✧</span>
+      <small>Beauty</small>
+    </button>
+
+    <button type="button" data-bp-action="effects">
+      <span class="bp-tool-icon">◈</span>
+      <small>Effects</small>
+    </button>
+
+    <button type="button" data-bp-action="settings">
+      <span class="bp-tool-icon">⚙</span>
+      <small>Settings</small>
+    </button>
+
+    <button type="button" data-bp-action="guests">
+      <span class="bp-tool-icon bp-guest-icon">＋</span>
+      <small>Guests</small>
+    </button>
+  </nav>
+
+  <section class="bp-bottom">
+    <div class="bp-live-card">
+
+      <div class="bp-card-top">
+        <span class="bp-live-indicator"><i></i> GO LIVE</span>
+        <span class="bp-quality" data-bp-quality>Camera ready</span>
+      </div>
+
+      <button class="bp-title-edit" type="button" data-bp-action="title">
+        <span class="bp-title-copy">
+          <small>YOUR BROADCAST TITLE</small>
+          <strong data-bp-title>My BENEDICT LIVE</strong>
+        </span>
+        <span class="bp-edit-mark">✎</span>
+      </button>
+
+      <div class="bp-topic-preview">
+        <span>✦</span> Make a moment. Connect with people.
+      </div>
+
+      <button class="bp-go-live" type="button" data-bp-action="go-live" disabled>
+        <span class="bp-go-live-label">GO LIVE</span>
+        <span class="bp-go-live-arrow">→</span>
+      </button>
+
+      <p class="bp-bottom-note">Your audience is waiting.</p>
     </div>
-    <p class="live-notice">Room creation, comments and reactions are available through the Live room service. Camera and microphone broadcasting are not connected yet.</p>
   </section>
 
-  <section id="activeSection" hidden>
-    <div class="live-section-title"><h2 id="activeTitle">Your live room</h2><span id="viewerCount">1 in room</span></div>
-    <div class="live-stage" id="liveStage" style="position:relative;overflow:hidden;min-height:280px;background:#080808">
-      <video id="localVideo" autoplay playsinline muted style="display:none;width:100%;height:100%;min-height:280px;max-height:65vh;object-fit:cover"></video>
-      <div class="live-orb" id="liveOrb">B</div>
-      <strong id="stageTitle">BENEDICT Live</strong>
-      <span id="stageState">Live room active · Camera not started</span>
+  <div class="bp-sheet-backdrop" data-bp-backdrop hidden></div>
+
+  <section class="bp-sheet" data-bp-sheet aria-label="Studio settings" aria-hidden="true">
+    <div class="bp-sheet-handle"></div>
+
+    <div class="bp-sheet-head">
+      <div>
+        <small>BENEDICT BROADCAST</small>
+        <h2 data-bp-sheet-title>Settings</h2>
+      </div>
+      <button type="button" data-bp-action="sheet-close" aria-label="Close">×</button>
     </div>
-    <div class="live-actions" id="mediaControls" hidden>
-      <button class="live-btn" id="cameraBtn" type="button">Turn camera off</button>
-      <button class="live-btn" id="micBtn" type="button">Mute microphone</button>
+
+    <div class="bp-sheet-content" data-bp-sheet-content></div>
+  </section>
+
+  <div class="bp-dialog-backdrop" data-bp-dialog hidden>
+    <form class="bp-dialog" data-bp-title-form>
+      <div class="bp-dialog-brand">B</div>
+      <h2>Set up your LIVE</h2>
+      <p>Give your broadcast a title that makes people want to join.</p>
+
+      <label>
+        LIVE title
+        <input name="title" maxlength="80" value="My BENEDICT LIVE" required>
+      </label>
+
+      <label>
+        Topic
+        <input name="topic" maxlength="50" value="Lifestyle">
+      </label>
+
+      <div class="bp-dialog-actions">
+        <button type="button" data-bp-action="dialog-close">Cancel</button>
+        <button class="bp-save" type="submit">Save changes</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+  </main>
+
+  <!-- ================= TIKTOK LIVE BROADCAST VIEW ================= -->
+  <section class="live-broadcast" id="broadcastSection" hidden>
+    <div id="liveConnectionOverlay" class="live-connection-overlay" hidden role="status" aria-live="polite">
+      <div class="live-connection-message">
+        <span class="live-connection-spinner"></span>
+        <span id="liveConnectionStatus">Connecting to BENEDICT LIVE…</span>
+      </div>
     </div>
-    <div class="live-actions">
-      <button class="live-btn" id="likeBtn" type="button">♥ Send like</button>
-      <button class="live-btn" id="leaveBtn" type="button">Leave room</button>
-      <button class="live-btn primary" id="endBtn" type="button" hidden>End Live</button>
+
+    <!-- TOP STATUS BAR -->
+    <header class="live-top-bar">
+      <div class="host-pill-group">
+        <div class="host-capsule">
+          <div class="host-avatar-wrap">
+            <img class="host-avatar" id="hostAvatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='%23666'><rect width='32' height='32'/><text x='50%' y='65%' fill='%23fff' font-size='16' text-anchor='middle'>B</text></svg>" alt="Host">
+            <div class="host-mic-badge" id="hostMicBadge">🎤</div>
+          </div>
+          <div class="host-info">
+            <span class="host-name" id="hostNameLabel">BENEDICT Host</span>
+            <span class="host-diamonds"><span style="font-size: 9px;">💎</span> <span id="diamondCountLabel">0</span></span>
+          </div>
+          <button class="host-join-btn" id="topActionBtn" type="button">+ Join</button>
+        </div>
+        <div class="league-badge">
+          <span>💎</span> League D3 top 20%
+        </div>
+      </div>
+
+      <div class="top-right-controls">
+        <div class="top-right-row">
+          <div class="viewer-avatars" id="viewerAvatarsRow">
+            <div class="viewer-mini-avatar rank-1">1</div>
+          </div>
+          <div class="viewer-count-pill" id="viewerCountPill">1</div>
+          <button class="icon-btn-round" id="layoutPickerBtn" title="Switch Stage Layout" type="button">⊞</button>
+          <button class="icon-btn-round" id="exitLiveBtn" title="Exit Live" type="button">✕</button>
+        </div>
+        <div class="mission-badge">
+          <span>📦</span> 0/10
+        </div>
+      </div>
+    </header>
+
+    <!-- MULTI-GUEST STAGE -->
+    <div class="stage-wrapper mode-solo" id="stageWrapper">
+      <div class="pk-bar-container" id="pkBar">
+        <div class="pk-bar-left">HOST 50%</div>
+        <div class="pk-bar-right">GUEST 50%</div>
+      </div>
+      <!-- Dynamic Tiles Grid -->
+      <div class="stage-grid layout-solo" id="stageGrid">
+        <!-- Rendered by live.js -->
+      </div>
     </div>
-    <section class="live-chat" id="chatPanel">
-      <h2>Live comments</h2>
-      <div class="live-chat-log" id="chatLog" aria-live="polite"></div>
-      <form class="live-chat-form" id="chatForm">
-        <input id="chatInput" maxlength="300" placeholder="Write a comment…" autocomplete="off" aria-label="Write a comment">
-        <button class="live-btn primary" type="submit">Send</button>
+
+    <!-- COMMENTS STREAM (BELOW STAGE IN MULTI-GUEST MODE) -->
+    <div class="comments-container" id="commentsContainer">
+      <div class="comments-scroll" id="commentsScroll">
+        <!-- Comments injected here -->
+      </div>
+    </div>
+
+    <!-- FLOATING GIFT ANIMATIONS -->
+    <div class="gift-fly-container" id="giftFlyContainer"></div>
+
+    <!-- BOTTOM FLOATING ACTION DOCK -->
+    <footer class="live-dock">
+      <form class="dock-input-capsule" id="chatSubmitForm">
+        <input class="dock-input" id="chatInput" placeholder="Type..." maxlength="300" autocomplete="off">
+        <button type="submit" style="background:none;border:none;color:#ffd700;font-size:14px;cursor:pointer;">➤</button>
       </form>
-    </section>
+      <button class="dock-btn" id="dockMicBtn" title="Mute/Unmute Mic" type="button">🎤</button>
+      <button class="dock-btn" id="dockGuestBtn" title="Multi-Guest Layouts" type="button">👥</button>
+      <button class="dock-btn gold" id="dockRoseBtn" title="Send Rose (1 Coin)" type="button">🌹</button>
+      <button class="dock-btn gold" id="dockGiftBtn" title="Gift Box" type="button">🎁</button>
+      <button class="dock-btn" id="dockShareBtn" title="Share Live" type="button">↗</button>
+    </footer>
+
+    <!-- ================= BOTTOM SHEETS ================= -->
+
+    <!-- 1. Multi-Guest Layout & Seats Sheet -->
+    <div class="live-sheet-backdrop" id="layoutSheetBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title" id="guestSheetTitle">Multi-Guest</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button class="sheet-close" id="guestSettingsBtn" type="button" title="Guest layouts" style="font-size:17px;color:#ffd700;">⚙</button>
+            <button class="sheet-close" id="closeLayoutSheet" type="button">✕</button>
+          </div>
+        </div>
+
+        <div class="layout-selector-grid" id="layoutOptionsList" style="display:none;">
+          <div class="layout-card selected" data-layout="grid-9">
+            <div class="layout-icon-box icon-grid-9">
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+            </div>
+            <span>Grid 9 (3×3)</span>
+          </div>
+
+          <div class="layout-card" data-layout="grid-6">
+            <div class="layout-icon-box icon-grid-6">
+              <div></div><div></div><div></div>
+              <div></div><div></div><div></div>
+            </div>
+            <span>Grid 6 (3×2)</span>
+          </div>
+
+          <div class="layout-card" data-layout="grid-4">
+            <div class="layout-icon-box icon-grid-4">
+              <div></div><div></div>
+              <div></div><div></div>
+            </div>
+            <span>Grid 4 (2×2)</span>
+          </div>
+
+          <div class="layout-card" data-layout="grid-3">
+            <div class="layout-icon-box icon-grid-3" style="grid-template-columns:1fr 1fr; grid-template-rows: 1fr 1fr;">
+              <div style="grid-column: span 2;"></div>
+              <div></div><div></div>
+            </div>
+            <span>Grid 3</span>
+          </div>
+
+          <div class="layout-card" data-layout="panel">
+            <div class="layout-icon-box icon-panel">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <span>Panel (1+3)</span>
+          </div>
+
+          <div class="layout-card" data-layout="spotlight">
+            <div class="layout-icon-box icon-spotlight">
+              <div></div><div></div><div></div><div></div>
+            </div>
+            <span>Spotlight</span>
+          </div>
+
+          <div class="layout-card" data-layout="battle">
+            <div class="layout-icon-box icon-battle">
+              <div></div><div></div>
+            </div>
+            <span>1v1 Battle</span>
+          </div>
+
+          <div class="layout-card" data-layout="top-bottom">
+            <div class="layout-icon-box" style="grid-template-rows: 1fr 1fr; grid-template-columns: 1fr;">
+              <div></div><div></div>
+            </div>
+            <span>Top-Bottom</span>
+          </div>
+
+          <div class="layout-card" data-layout="solo">
+            <div class="layout-icon-box icon-solo">
+              <div></div>
+            </div>
+            <span>Solo (100%)</span>
+          </div>
+        </div>
+
+        <div id="guestManagementView" style="border-top:1px solid #28292f;padding-top:12px;">
+          <div class="guest-panel-section">
+            <h4>On stage</h4>
+            <div id="guestManagementList" class="guest-panel-list"></div>
+          </div>
+
+          <div class="guest-panel-section">
+            <h4>Requests</h4>
+            <div id="guestRequestsList" class="guest-panel-list"></div>
+          </div>
+
+          <div class="guest-panel-section">
+            <h4 id="liveViewerHeading">Watching (0)</h4>
+            <div id="liveViewerList" class="guest-panel-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Gifts & Wallet Sheet -->
+    <div class="live-sheet-backdrop" id="giftSheetBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">Send Gift</div>
+          <button class="sheet-close" id="closeGiftSheet" type="button">✕</button>
+        </div>
+
+        <div class="gift-wallet-row">
+          <div class="gift-coins">
+            <span>🪙</span> <span id="userCoinBalance">0</span> Coins
+          </div>
+          <button class="recharge-btn" id="rechargeCoinsBtn" type="button">+ Recharge</button>
+        </div>
+
+        <div class="gift-grid" id="giftItemsContainer">
+          <!-- Populated from server catalog -->
+        </div>
+      </div>
+    </div>
+
+
+    <!-- BENEDICT Host Profile Card -->
+    <div class="live-sheet-backdrop" id="hostProfileBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">LIVE Profile</div>
+          <button class="sheet-close" id="closeHostProfile" type="button">✕</button>
+        </div>
+        <div class="host-profile-card">
+          <img id="profileCardHostAvatar" alt="Host">
+          <div class="host-profile-identity">
+            <div class="host-profile-card-name" id="profileCardHostName">BENEDICT Host</div>
+            <div class="host-profile-username" id="profileCardHostUsername">@username</div>
+            <div class="host-profile-card-sub" id="profileCardHostLeague">League D5</div>
+          </div>
+        </div>
+        <div class="live-profile-bio" id="profileCardHostBio">Loading profile...</div>
+        <div class="live-profile-stats">
+          <div><strong id="profileCardFollowerCount">—</strong><span>Followers</span></div>
+        </div>
+        <button class="gallery-entry" id="openHostGalleryBtn" type="button">
+          <span class="gallery-entry-icon">🏆</span>
+          <span class="gallery-entry-main">
+            <span class="gallery-entry-title">Gift Gallery</span>
+            <span class="gallery-entry-sub" id="profileGalleryProgress">Loading collection...</span>
+          </span>
+          <span class="gallery-entry-arrow">›</span>
+        </button>
+        <div class="live-profile-actions" id="liveProfileActions" hidden>
+          <button type="button" id="liveProfileFollowBtn">Follow</button>
+          <button type="button" id="liveProfileMessageBtn">Message</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BENEDICT Weekly Gift Gallery -->
+    <div class="live-sheet-backdrop" id="giftGalleryBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">🏆 Gift Gallery</div>
+          <button class="sheet-close" id="closeGiftGallery" type="button">✕</button>
+        </div>
+        <div id="giftGalleryContent">
+          <div class="gallery-footer">Loading Gift Gallery...</div>
+        </div>
+        <div class="gallery-footer">Your gifts help complete this host's weekly collection.</div>
+      </div>
+    </div>
+
+    <!-- 3. Coin Recharge Modal (Secure Payment Gateway Required) -->
+    <div class="live-sheet-backdrop" id="rechargeModalBackdrop">
+      <div class="live-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">Recharge Coins</div>
+          <button class="sheet-close" id="closeRechargeModal" type="button">✕</button>
+        </div>
+        <div style="background: rgba(255, 59, 48, 0.1); border: 1px solid rgba(255, 59, 48, 0.3); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px;">
+          <div style="font-size: 12px; font-weight: 700; color: #ff6b64; margin-bottom: 2px;">⚠️ Recharge Unavailable</div>
+          <div style="font-size: 11px; color: #bbb; line-height: 1.4;">
+            Coin recharge is temporarily disabled until payment provider gateway integration (Stripe/Paddle) is verified. Unverified or free coin credits are not permitted.
+          </div>
+        </div>
+        <div class="coin-packages-grid" id="coinPackagesGrid"></div>
+      </div>
+    </div>
+
   </section>
 
-  <section id="roomsSection">
-    <div class="live-section-title"><h2>Live now</h2><span id="roomTotal">0 rooms</span></div>
-    <div class="live-room-list" id="roomList"></div>
-  </section>
-  <p class="live-notice">BENEDICT Live rooms are currently held in server memory. They disappear if the server restarts. Avoid sharing private or sensitive information in live comments.</p>
-</main>
+</div>
+
 <script src="/socket.io/socket.io.js"></script>
 <script src="/livekit-client.js"></script>
-<script src="/live.js"></script>
+<script src="/prelive-studio/studio.js"></script>
+<script src="/live.js?v=20261130-1"></script>
+
+<script>
+/* BENEDICT LIVE: initialize fixed stage height.
+   Keyboard movement is handled by the controller in live.js. */
+(function () {
+  const root = document.documentElement;
+  const fixedHeight = Math.max(window.innerHeight, root.clientHeight);
+  root.style.setProperty("--benedict-live-fixed-height", fixedHeight + "px");
+  root.style.setProperty("--benedict-keyboard-bottom", "0px");
+})();
+</script>
+
+<style>
+html {
+  overflow: hidden !important;
+  height: 100% !important;
+}
+body {
+  overflow: hidden !important;
+  width: 100vw !important;
+}
+/* BENEDICT LIVE KEYBOARD: KEEP STAGE FIXED */
+body,
+.live-app {
+  height: var(--benedict-live-fixed-height) !important;
+  max-height: var(--benedict-live-fixed-height) !important;
+}
+
+.live-broadcast {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: var(--benedict-live-fixed-height) !important;
+  min-height: var(--benedict-live-fixed-height) !important;
+  max-height: var(--benedict-live-fixed-height) !important;
+  overflow: hidden !important;
+}
+
+.live-dock {
+  position: fixed !important;
+  bottom: 0px !important;
+  transition: none !important;
+}
+</style>
+
+
+<style>
+/* BENEDICT LIVE SCREEN ISOLATION FIX V1 */
+/* BENEDICT LIVE CHAT INPUT VISIBILITY FIX */
+.live-broadcast .dock-input-capsule {
+  background: rgba(22, 22, 22, 0.96) !important;
+  border: 1px solid rgba(255, 215, 0, 0.28) !important;
+}
+.live-broadcast #chatInput.dock-input {
+  background: transparent !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffd700 !important;
+  opacity: 1 !important;
+  color-scheme: dark !important;
+}
+.live-broadcast #chatInput.dock-input::placeholder {
+  color: #a8a8a8 !important;
+  -webkit-text-fill-color: #a8a8a8 !important;
+  opacity: 1 !important;
+}
+
+html,
+body {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: var(--benedict-live-fixed-height, 100dvh) !important;
+  max-height: var(--benedict-live-fixed-height, 100dvh) !important;
+  overflow: hidden !important;
+}
+
+.live-app {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: var(--benedict-live-fixed-height, 100dvh) !important;
+  max-height: var(--benedict-live-fixed-height, 100dvh) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+/* Lobby and broadcast are independent screen layers. */
+.live-lobby,
+.live-broadcast {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: var(--benedict-live-fixed-height, 100dvh) !important;
+  max-height: var(--benedict-live-fixed-height, 100dvh) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+.live-lobby {
+  overflow-y: auto !important;
+  z-index: 2 !important;
+}
+
+.live-broadcast {
+  display: flex;
+  flex-direction: column;
+  z-index: 3 !important;
+  background: #000 !important;
+}
+
+.live-broadcast[hidden],
+.live-lobby[hidden] {
+  display: none !important;
+}
+
+/* Dock is anchored to the broadcast screen, not the browser window. */
+.live-broadcast .live-dock {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  z-index: 999 !important;
+  transition: none !important;
+}
+
+/* Typing mode: expand input and temporarily hide action buttons. */
+.live-broadcast.keyboard-open .live-dock {
+  left: 0 !important;
+  right: 0 !important;
+}
+
+.live-broadcast.keyboard-open .live-dock .dock-btn {
+  display: none !important;
+}
+
+.live-broadcast.keyboard-open .dock-input-capsule {
+  flex: 1 1 100% !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* Keep existing guest tile dimensions/layout rules untouched. */
+.live-broadcast .stage-grid,
+.live-broadcast .tile-slot {
+  min-height: 0;
+  min-width: 0;
+}
+</style>
+
+
+<style id="BENEDICT_STUDIO_CLEAN_PREVIEW_V1">
+/* Clean full-screen Studio preview */
+#benedict-prelive {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  background: #000 !important;
+}
+#benedict-prelive video.bp-preview,
+#benedict-prelive [data-bp-preview] {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 100% !important;
+  min-height: 100% !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  display: block !important;
+  background: #000 !important;
+  z-index: 0 !important;
+}
+#benedict-prelive .bp-shade {
+  pointer-events: none !important;
+}
+#benedict-prelive .bp-tools,
+#benedict-prelive .bp-tool-rail,
+#benedict-prelive .bp-bottom,
+#benedict-prelive .bp-actions {
+  z-index: 5 !important;
+}
+</style>
+<script>
+(function () {
+  const CLEAN_ID = "BENEDICT_STUDIO_CLEAN_PREVIEW_V1";
+  const phrases = new Set([
+    "BENEDICT",
+    "LIVE BROADCAST",
+    "Preparing camera...",
+    "Camera ready",
+    "YOUR BROADCAST TITLE",
+    "My BENEDICT LIVE",
+    "Make a moment. Connect with people.",
+    "Your audience is waiting."
+  ]);
+
+  function cleanStudio() {
+    const root = document.getElementById("benedict-prelive");
+    if (!root) return;
+
+    root.querySelectorAll("*").forEach(el => {
+      if (el.children.length === 0 &&
+          phrases.has((el.textContent || "").trim())) {
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+
+    const video = root.querySelector("[data-bp-preview]");
+    if (video) {
+      video.style.setProperty("display", "block", "important");
+      video.style.setProperty("object-fit", "cover", "important");
+      video.style.setProperty("width", "100%", "important");
+      video.style.setProperty("height", "100%", "important");
+    }
+  }
+
+  cleanStudio();
+  const observer = new MutationObserver(cleanStudio);
+  observer.observe(document.body, {childList:true, subtree:true});
+  window.addEventListener("load", cleanStudio);
+})();
+</script>
+
+
+<style id="BENEDICT_LIVE_CONNECTION_V1">
+.live-connection-overlay {
+  position:absolute; inset:0; z-index:120;
+  display:grid; place-items:center; padding:24px;
+  background:rgba(0,0,0,.48); pointer-events:none;
+}
+.live-connection-overlay[hidden] { display:none !important; }
+.live-connection-message {
+  display:flex; align-items:center; gap:12px;
+  padding:15px 20px; border:1px solid rgba(212,175,55,.45);
+  border-radius:16px; background:rgba(12,12,12,.94);
+  color:#f5d778; font-size:14px; font-weight:600;
+}
+.live-connection-spinner {
+  width:19px; height:19px;
+  border:2px solid rgba(245,215,120,.25);
+  border-top-color:#f5d778; border-radius:50%;
+  animation:benedictLiveSpin .8s linear infinite;
+}
+@keyframes benedictLiveSpin { to { transform:rotate(360deg); } }
+</style>
+
+</body>
+</html>
+
+<style id="BENEDICT_CAMERA_RENDER_OVERRIDE">
+#studioScreen video[data-bp-preview] {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  object-fit: cover !important;
+  z-index: 999 !important;
+  background: #000 !important;
+}
+#studioScreen canvas.bp-preview-backdrop {
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+</style>
+
+<style id="BENEDICT_CAMERA_LAYER_FINAL">
+#studioScreen {
+  isolation: isolate !important;
+}
+#studioScreen video[data-bp-preview] {
+  position: absolute !important;
+  z-index: 0 !important;
+}
+#studioScreen canvas.bp-preview-backdrop {
+  z-index: -1 !important;
+}
+#studioScreen > :not(video):not(canvas) {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* BENEDICT Gift Gallery — illuminated cabinet frames */
+.shelf-recess {
+  border:1px solid rgba(224,184,76,.58) !important;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(184,137,48,.19),transparent 62%),
+    linear-gradient(145deg,#211d18,#111113 75%) !important;
+  box-shadow:
+    0 0 7px rgba(230,185,76,.35),
+    0 0 20px rgba(211,164,57,.2),
+    inset 0 0 18px rgba(221,176,66,.13),
+    inset 0 0 35px rgba(0,0,0,.8) !important;
+}
+.pedestal-tile {
+  border:1px solid rgba(207,169,83,.38) !important;
+  background:linear-gradient(150deg,#29241f,#191719 78%) !important;
+  box-shadow:
+    0 0 6px rgba(220,177,75,.2),
+    0 0 13px rgba(220,177,75,.1),
+    inset 0 0 12px rgba(220,177,75,.09) !important;
+}
+.pedestal-tile.is-unlocked {
+  border-color:rgba(255,211,105,.9) !important;
+  box-shadow:
+    0 0 8px rgba(255,205,91,.55),
+    0 0 18px rgba(232,181,65,.35),
+    0 0 28px rgba(232,181,65,.17),
+    inset 0 0 17px rgba(255,208,105,.2) !important;
+}
+.pedestal-tile.is-locked {
+  border-color:rgba(195,157,78,.42) !important;
+  box-shadow:
+    0 0 6px rgba(205,164,75,.23),
+    0 0 14px rgba(205,164,75,.13),
+    inset 0 0 13px rgba(205,164,75,.1) !important;
+}
+.pedestal-tile .spotlight {
+  background:radial-gradient(circle,
+    rgba(255,215,125,.3) 0%,
+    rgba(230,180,75,.13) 42%,
+    transparent 74%) !important;
+}
+.pedestal-tile .pedestal-base {
+  box-shadow:
+    0 0 9px rgba(255,211,105,.7),
+    0 0 19px rgba(224,172,65,.42) !important;
+}
+
+
+/* BENEDICT GALLERY POLISH — centered shelf and crystal pedestals */
+
+/* Keep the final gifts scrollable above the floating LIVE dock */
+.gift-gallery-scroll-area {
+  padding-bottom:calc(135px + env(safe-area-inset-bottom, 24px)) !important;
+  scroll-padding-bottom:150px !important;
+}
+
+/* Centre the final two gifts when a category contains exactly five */
+.shelf-recess:has(> .pedestal-tile:nth-child(5):last-child) {
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+}
+.shelf-recess:has(> .pedestal-tile:nth-child(5):last-child) > .pedestal-tile {
+  grid-column:span 2;
+}
+.shelf-recess:has(> .pedestal-tile:nth-child(5):last-child) > .pedestal-tile:nth-child(4) {
+  grid-column:2 / span 2;
+}
+.shelf-recess:has(> .pedestal-tile:nth-child(5):last-child) > .pedestal-tile:nth-child(5) {
+  grid-column:4 / span 2;
+}
+
+/* Sharper illuminated crystal dais beneath every gift */
+.pedestal-base {
+  width:52px !important;
+  height:12px !important;
+  border-radius:50% !important;
+  background:radial-gradient(
+    ellipse at center,
+    rgba(245,192,66,.42) 0%,
+    rgba(185,137,43,.2) 48%,
+    rgba(20,18,14,.8) 76%,
+    transparent 100%
+  ) !important;
+  border-bottom:1.5px solid rgba(245,192,66,.58);
+  box-shadow:
+    0 3px 8px rgba(245,192,66,.25),
+    0 0 13px rgba(245,192,66,.2),
+    inset 0 -2px 4px rgba(255,220,130,.2) !important;
+}
+
+/* Collected gifts get a brighter gold ring */
+.pedestal-tile.is-unlocked .pedestal-base {
+  border-bottom-color:rgba(255,220,125,.9);
+  box-shadow:
+    0 3px 10px rgba(255,205,91,.42),
+    0 0 19px rgba(255,205,91,.32),
+    inset 0 -2px 5px rgba(255,230,160,.35) !important;
+}
+
+/* Locked gifts retain a softer, dimmer pedestal ring */
+.pedestal-tile.is-locked .pedestal-base {
+  border-bottom-color:rgba(180,150,88,.35);
+  box-shadow:0 2px 7px rgba(190,150,65,.13) !important;
+}
+
+
+/* BENEDICT LIVE — sheets take priority over the comment dock */
+
+/* Sheets cover the full screen layer and reach the physical bottom */
+.live-sheet-backdrop {
+  position:fixed !important;
+  inset:0 !important;
+  z-index:300 !important;
+  padding-bottom:0 !important;
+  box-sizing:border-box;
+}
+.live-sheet-backdrop.open {
+  display:flex !important;
+  align-items:flex-end !important;
+}
+.live-sheet-backdrop .live-sheet {
+  position:relative;
+  z-index:301;
+  max-height:85vh;
+  max-height:85dvh;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Hide the comment and action dock while any bottom sheet is open */
+body:has(.live-sheet-backdrop.open) .live-dock {
+  opacity:0 !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+  transform:translateY(24px) !important;
+  transition:opacity .18s ease, transform .18s ease, visibility .18s ease;
+}
+
+/* Restore dock smoothly when every sheet has closed */
+.live-dock {
+  transition:opacity .18s ease, transform .18s ease, visibility .18s ease;
+}
+
+/* Host profile no longer leaves a gap for the dock */
+#hostProfileBackdrop {
+  padding-bottom:0 !important;
+}
+#hostProfileBackdrop .live-sheet {
+  max-height:80vh !important;
+  max-height:80dvh !important;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+
+/* BENEDICT LIVE — real host profile details and actions */
+.host-profile-identity { min-width:0; flex:1; }
+.host-profile-username {
+  color:#c6b77f;
+  font-size:11px;
+  margin-top:3px;
+  overflow-wrap:anywhere;
+}
+.live-profile-bio {
+  color:#dedbd2;
+  font-size:13px;
+  line-height:1.5;
+  padding:12px 4px 8px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.live-profile-stats {
+  display:flex;
+  gap:24px;
+  padding:8px 4px 14px;
+  border-bottom:1px solid rgba(212,175,55,.15);
+}
+.live-profile-stats div {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.live-profile-stats strong {
+  color:#f1d477;
+  font-size:16px;
+}
+.live-profile-stats span {
+  color:#aaa;
+  font-size:11px;
+}
+.live-profile-actions {
+  display:flex;
+  gap:10px;
+  padding:13px 0;
+}
+.live-profile-actions[hidden] { display:none !important; }
+.live-profile-actions button {
+  flex:1;
+  min-height:42px;
+  border-radius:12px;
+  border:1px solid rgba(212,175,55,.5);
+  background:#242018;
+  color:#f0d47b;
+  font-size:13px;
+  font-weight:800;
+}
+.live-profile-actions button:disabled {
+  opacity:.55;
+}
+.live-profile-actions button:last-child {
+  background:linear-gradient(135deg,#d7b85d,#98752c);
+  color:#17130a;
+  border-color:#d7b85d;
+}
+
+
+/* BENEDICT LIVE GIFT ANIMATION TIERS */
+.gift-banner {
+  position: relative;
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.gift-banner--popular {
+  min-width: 175px;
+}
+.gift-banner--premium {
+  min-width: 205px;
+  padding: 9px 17px 9px 10px;
+  border: 1px solid #ffe18a;
+  background: linear-gradient(110deg, rgba(180,125,15,.96), rgba(20,15,5,.96));
+  box-shadow: 0 0 18px rgba(255,195,45,.55);
+  animation: giftPremiumEnter .65s cubic-bezier(.16,1,.3,1);
+}
+.gift-banner--premium .gift-banner-icon {
+  font-size: 42px;
+  filter: drop-shadow(0 0 10px rgba(255,220,100,.9));
+  animation: giftIconPulse 1s ease-in-out infinite alternate;
+}
+.gift-banner--luxury {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100vw;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  border: 0;
+  border-radius: 0;
+  padding: 30px;
+  text-align: center;
+  background: radial-gradient(ellipse at center, rgba(105,72,5,.88), rgba(0,0,0,.94) 68%);
+  animation: giftLuxuryEnter .75s cubic-bezier(.16,1,.3,1);
+}
+.gift-banner--luxury .gift-banner-icon {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(90px, 24vw, 150px);
+  filter: drop-shadow(0 0 24px #ffd65c);
+  animation: giftLuxuryIcon 1.5s ease-in-out infinite alternate;
+}
+.gift-banner--luxury .gift-banner-info {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+.gift-banner--luxury .gift-banner-info strong {
+  font-size: clamp(20px, 5vw, 30px);
+  color: #ffe49a;
+}
+.gift-banner--luxury .gift-banner-info span {
+  display: block;
+  margin-top: 8px;
+  font-size: 16px;
+  color: #fff;
+}
+.gift-banner--luxury .gift-banner-info small {
+  display: block;
+  margin-top: 10px;
+  color: #ffd700;
+  font-size: 13px;
+}
+.gift-luxury-glow {
+  position: absolute;
+  inset: 10%;
+  border: 2px solid rgba(255,215,0,.45);
+  border-radius: 50%;
+  box-shadow: 0 0 35px rgba(255,190,30,.5), inset 0 0 35px rgba(255,190,30,.25);
+  animation: giftGlowSpin 5s linear infinite;
+}
+.gift-banner--leaving {
+  opacity: 0;
+  transform: translateY(-25px) scale(.85);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.gift-banner--luxury.gift-banner--leaving {
+  transform: scale(1.12);
+}
+@keyframes giftPremiumEnter {
+  from { opacity: 0; transform: translateX(-70px) scale(.65); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes giftIconPulse {
+  from { transform: scale(.92) rotate(-5deg); }
+  to { transform: scale(1.12) rotate(5deg); }
+}
+@keyframes giftLuxuryEnter {
+  from { opacity: 0; transform: scale(.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes giftLuxuryIcon {
+  from { transform: scale(.88) translateY(8px); }
+  to { transform: scale(1.08) translateY(-8px); }
+}
+@keyframes giftGlowSpin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-banner, .gift-banner * {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* BENEDICT TikTok-style gift streaks */
+.gift-fly-container {
+  position: fixed !important;
+  top: auto !important;
+  left: 12px !important;
+  bottom: 195px !important;
+  right: 12px !important;
+  z-index: 60 !important;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.gift-banner--streak {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(92vw, 340px);
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 5px 12px 5px 5px;
+  overflow: hidden;
+  border: 1px solid rgba(245,197,66,.28);
+  border-radius: 999px;
+  background: rgba(15,17,23,.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 18px rgba(0,0,0,.5);
+  color: #fff;
+  animation: giftSlideIn .35s cubic-bezier(.16,1,.3,1);
+}
+
+.gift-banner--streak.gift-banner--premium {
+  border-color: rgba(255,218,112,.65);
+  box-shadow: 0 0 18px rgba(245,197,66,.22), 0 4px 18px #0008;
+}
+
+.gift-banner-avatar,
+.gift-banner-avatar-fallback {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #f5c542;
+}
+
+.gift-banner-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #302817;
+  font-size: 19px;
+}
+
+.gift-banner--streak .gift-banner-info {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.gift-banner-user {
+  display: block;
+  max-width: 145px;
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gift-banner-action {
+  display: block;
+  color: rgba(255,255,255,.78);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.gift-banner-cost {
+  display: block;
+  color: #f5c542;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.gift-banner--streak .gift-banner-icon {
+  flex: 0 0 auto;
+  font-size: 30px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 8px rgba(245,197,66,.4));
+}
+
+.gift-banner-combo {
+  flex: 0 0 auto;
+  color: #ffde59;
+  font-size: 21px;
+  font-weight: 900;
+  font-style: italic;
+  text-shadow: 0 2px 8px rgba(255,160,0,.8), 0 0 2px #000;
+  animation: comboPop .25s cubic-bezier(.175,.885,.32,1.275);
+}
+
+.gift-combo-pop {
+  animation: comboPop .25s cubic-bezier(.175,.885,.32,1.275);
+}
+
+@keyframes giftSlideIn {
+  from { opacity: 0; transform: translateX(-40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes comboPop {
+  0% { transform: scale(.6); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* Cinematic luxury gift takeover */
+.gift-banner--luxury {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(circle at center, rgba(30,22,5,.72), rgba(0,0,0,.91) 76%);
+  animation: giftLuxuryFade .5s ease both;
+}
+
+.gift-luxury-rays {
+  position: absolute;
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255,211,91,.0) 0deg 8deg,
+    rgba(255,211,91,.12) 9deg 10deg,
+    rgba(255,211,91,.0) 11deg 18deg
+  );
+  animation: giftRaySpin 18s linear infinite;
+}
+
+.gift-banner--luxury .gift-luxury-glow {
+  position: absolute;
+  width: min(85vw, 360px);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245,197,66,.38), rgba(245,197,66,.10) 42%, transparent 72%);
+  filter: blur(18px);
+  box-shadow: none;
+  animation: giftGlowPulse 1.8s ease-in-out infinite alternate;
+}
+
+.gift-luxury-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gift-luxury-particles span {
+  position: absolute;
+  left: calc(10% + (var(--particle-index) * 4.4%));
+  top: calc(16% + ((var(--particle-index) % 6) * 12%));
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffe8a0;
+  box-shadow: 0 0 10px 3px rgba(255,205,75,.8);
+  animation: giftSparkle 1.5s ease-in-out infinite alternate;
+  animation-delay: calc(var(--particle-index) * -0.13s);
+}
+
+.gift-luxury-content {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  animation: giftHeroEntrance .65s cubic-bezier(.175,.885,.32,1.275) both;
+}
+
+.gift-banner--luxury .gift-banner-icon {
+  font-size: clamp(90px, 24vw, 150px);
+  filter: drop-shadow(0 10px 30px rgba(245,197,66,.8));
+  animation: giftLuxuryIcon 1.5s ease-in-out infinite alternate;
+}
+
+.gift-banner--luxury .gift-banner-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.gift-banner--luxury .gift-banner-info strong {
+  color: #fff0b6;
+  font-size: 17px;
+  letter-spacing: .5px;
+}
+
+.gift-banner--luxury .gift-banner-info span {
+  display: block;
+  color: #fff;
+  font-size: clamp(20px, 5vw, 27px);
+  font-weight: 850;
+}
+
+.gift-banner--luxury .gift-banner-info small {
+  display: block;
+  color: #ffd45c;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .5px;
+}
+
+.gift-banner--luxury.gift-banner--leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .6s ease, transform .6s ease;
+}
+
+@keyframes giftLuxuryFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes giftRaySpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes giftGlowPulse {
+  from { transform: scale(.88); opacity: .65; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes giftSparkle {
+  from { opacity: .15; transform: scale(.5) translateY(12px); }
+  to { opacity: 1; transform: scale(1.5) translateY(-12px); }
+}
+
+@keyframes giftHeroEntrance {
+  from { opacity: 0; transform: scale(.35) translateY(35px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes giftLuxuryIcon {
+  from { transform: scale(.92) translateY(5px); }
+  to { transform: scale(1.08) translateY(-7px); }
+}
+
+
+/* Hide coin amounts on Popular and Premium gift banners */
+.gift-banner:not(.gift-banner--luxury) .gift-cost-line {
+  display: none !important;
+}
+
+
+/* BENEDICT HIDE GIFT COIN AMOUNT */
+.gift-banner--popular .gift-cost-line,
+.gift-banner--premium .gift-cost-line {
+  display: none !important;
+}
+
+
+/* BENEDICT: permanently hide coin amount on compact gift banners */
+#giftFlyContainer .gift-banner--popular .gift-banner-info > :nth-child(n+3),
+#giftFlyContainer .gift-banner--premium .gift-banner-info > :nth-child(n+3),
+#giftFlyContainer .gift-banner--popular .gift-cost-line,
+#giftFlyContainer .gift-banner--premium .gift-cost-line {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* BENEDICT: hide all Luxury gift coin amount displays */
+.gift-banner--luxury .gift-luxury-cost,
+.gift-luxury-content .gift-luxury-cost,
+.gift-luxury-cost {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  height: 0 !important;
+  width: 0 !important;
+  overflow: hidden !important;
+}
+
+
+
+/* BENEDICT_PHASE14_LIVE_SHEET_MOTION_V1 */
+.live-sheet-backdrop.open {
+  animation: benedictLiveBackdropIn .24s ease-out both;
+}
+
+@keyframes benedictLiveBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-sheet-backdrop.open {
+    animation: none !important;
+  }
+  .live-sheet {
+    animation: none !important;
+  }
+}
+
+</style>
