@@ -317,59 +317,30 @@ async function sendRealGift(giftId, cost) {
 
 const benedictGiftStreaks = new Map();
 
-function triggerGiftBanner(sender, giftName, giftEmoji, giftId, coins, avatar, senderId) {
+function triggerGiftBanner(sender, giftName, giftEmoji, giftId, coins, avatar, senderId, recipientName) {
   const fly = $("giftFlyContainer");
   if (!fly) return;
 
   const value = Number(coins) || 0;
-  const luxury = value >= 5000;
+  const catalogGift = Array.isArray(giftCatalog)
+    ? giftCatalog.find(gift => String(gift.id) === String(giftId || ""))
+    : null;
+  const category = String(catalogGift && catalogGift.category || "").toLowerCase();
 
-  // Luxury gifts receive their own cinematic full-screen celebration.
-  if (luxury) {
-    const banner = document.createElement("div");
-    banner.className = "gift-banner gift-banner--luxury";
-
-    const rays = document.createElement("div");
-    rays.className = "gift-luxury-rays";
-
-    const glow = document.createElement("div");
-    glow.className = "gift-luxury-glow";
-
-    const particles = document.createElement("div");
-    particles.className = "gift-luxury-particles";
-
-    for (let i = 0; i < 18; i++) {
-      const particle = document.createElement("span");
-      particle.style.setProperty("--particle-index", i);
-      particles.appendChild(particle);
+  if (category === "premium" || category === "luxury") {
+    if (window.BenedictGiftRenderer &&
+        typeof window.BenedictGiftRenderer.play === "function") {
+      window.BenedictGiftRenderer.play({
+        sender: sender || "BENEDICT Member",
+        recipient: recipientName || "",
+        giftName: giftName || "A special gift",
+        emoji: giftEmoji || "🎁",
+        giftId: String(giftId || ""),
+        coins: value
+      });
+    } else {
+      console.error("[BENEDICT LIVE] Cinematic renderer unavailable for:", giftId);
     }
-
-    const content = document.createElement("div");
-    content.className = "gift-luxury-content";
-
-    const icon = document.createElement("div");
-    icon.className = "gift-banner-icon";
-    icon.textContent = giftEmoji || "👑";
-
-    const info = document.createElement("div");
-    info.className = "gift-banner-info";
-
-    const name = document.createElement("strong");
-    name.textContent = sender || "BENEDICT Member";
-
-    const title = document.createElement("span");
-    title.textContent = `Sent ${giftName || "a luxury gift"}`;
-
-    info.append(name, title);
-    content.append(icon, info);
-    banner.append(rays, glow, particles, content);
-    fly.appendChild(banner);
-
-    setTimeout(() => {
-      banner.classList.add("gift-banner--leaving");
-      setTimeout(() => banner.remove(), 600);
-    }, 3500);
-
     return;
   }
 
@@ -1864,7 +1835,8 @@ function connect() {
       data.giftId,
       data.coins,
       data.senderAvatar,
-      data.senderId
+      data.senderId,
+      data.recipientName
     );
     if (data.hostDiamonds !== undefined) {
       hostDiamonds = data.hostDiamonds;
@@ -2849,4 +2821,154 @@ setupLiveKeyboardViewport();
 
 connect();
 
+})();
+
+
+// BENEDICT FOUNDER GIFT PREVIEW
+(function initFounderGiftPreview() {
+  async function installPreview() {
+    const token = localStorage.getItem("token") || "";
+    if (!token) return;
+
+    let response;
+    try {
+      response = await fetch("/api/live/gift-preview", {
+        headers: { Authorization: "Bearer " + token },
+        cache: "no-store"
+      });
+    } catch (error) {
+      return;
+    }
+
+    // Non-Founders receive no preview control.
+    if (!response.ok) return;
+
+    let payload;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      return;
+    }
+
+    const gifts = Array.isArray(payload.gifts) ? payload.gifts : [];
+    if (!gifts.length || !window.BenedictGiftRenderer ||
+        typeof window.BenedictGiftRenderer.play !== "function") return;
+
+    if (document.getElementById("benedictFounderGiftPreview")) return;
+
+    const style = document.createElement("style");
+    style.textContent = `
+      #benedictFounderGiftPreview {
+        position: fixed;
+        right: 10px;
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+        z-index: 10000;
+        width: min(250px, calc(100vw - 28px));
+        color: #f5ead1;
+        font: 12px system-ui, sans-serif;
+        pointer-events: auto;
+      }
+      #benedictFounderGiftPreview button,
+      #benedictFounderGiftPreview select {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 38px;
+        border: 1px solid rgba(205,165,90,.55);
+        border-radius: 9px;
+        background: #111;
+        color: #f2d49a;
+        padding: 8px 10px;
+        font: inherit;
+      }
+      #benedictFounderGiftPreview .bfgp-panel {
+        display: none;
+        margin-bottom: 7px;
+        padding: 10px;
+        border: 1px solid rgba(205,165,90,.5);
+        border-radius: 12px;
+        background: rgba(8,8,8,.97);
+        box-shadow: 0 8px 28px rgba(0,0,0,.45);
+      }
+      #benedictFounderGiftPreview.open .bfgp-panel { display: block; }
+      #benedictFounderGiftPreview .bfgp-title {
+        margin: 0 0 8px;
+        color: #d9b56f;
+        font-weight: 700;
+      }
+      #benedictFounderGiftPreview .bfgp-play {
+        margin-top: 8px;
+        background: linear-gradient(135deg,#5d421c,#b58a43);
+        color: #fff7e8;
+        font-weight: 700;
+      }
+      #benedictFounderGiftPreview .bfgp-toggle {
+        width: auto;
+        margin-left: auto;
+        display: block;
+        background: rgba(12,12,12,.94);
+      }
+    `;
+    document.head.appendChild(style);
+
+    const root = document.createElement("div");
+    root.id = "benedictFounderGiftPreview";
+    root.innerHTML = `
+      <div class="bfgp-panel">
+        <div class="bfgp-title">BENEDICT · Founder Preview</div>
+        <select aria-label="Choose a gift animation"></select>
+        <button type="button" class="bfgp-play">Preview animation</button>
+      </div>
+      <button type="button" class="bfgp-toggle">Founder Preview</button>
+    `;
+
+    const select = root.querySelector("select");
+    const panel = root.querySelector(".bfgp-panel");
+    const toggle = root.querySelector(".bfgp-toggle");
+    const play = root.querySelector(".bfgp-play");
+
+    const premium = gifts.filter(g => String(g.category).toLowerCase() === "premium");
+    const luxury = gifts.filter(g => String(g.category).toLowerCase() === "luxury");
+
+    for (const [label, items] of [["Premium", premium], ["Luxury", luxury]]) {
+      if (!items.length) continue;
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const gift of items) {
+        const option = document.createElement("option");
+        option.value = gift.id;
+        option.textContent = `${gift.name || gift.id} · ${Number(gift.coins || 0).toLocaleString()} coins`;
+        group.appendChild(option);
+      }
+      select.appendChild(group);
+    }
+
+    toggle.addEventListener("click", () => {
+      root.classList.toggle("open");
+      toggle.textContent = root.classList.contains("open")
+        ? "Close Preview" : "Founder Preview";
+    });
+
+    play.addEventListener("click", () => {
+      const gift = gifts.find(item => String(item.id) === select.value);
+      if (!gift) return;
+
+      // Direct renderer call only: no socket, payment, wallet, or gallery action.
+      window.BenedictGiftRenderer.play({
+        sender: "BENEDICT Founder",
+        recipient: "",
+        giftName: gift.name || gift.id,
+        emoji: gift.emoji || "🎁",
+        giftId: String(gift.id),
+        coins: Number(gift.coins) || 0
+      });
+    });
+
+    document.body.appendChild(root);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", installPreview, { once: true });
+  } else {
+    installPreview();
+  }
 })();
