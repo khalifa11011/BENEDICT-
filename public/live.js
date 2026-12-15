@@ -336,7 +336,9 @@ function triggerGiftBanner(sender, giftName, giftEmoji, giftId, coins, avatar, s
         giftName: giftName || "A special gift",
         emoji: giftEmoji || "🎁",
         giftId: String(giftId || ""),
-        coins: value
+        coins: value,
+        category,
+        senderAvatar: avatar || ""
       });
     } else {
       console.error("[BENEDICT LIVE] Cinematic renderer unavailable for:", giftId);
@@ -2959,7 +2961,8 @@ connect();
         giftName: gift.name || gift.id,
         emoji: gift.emoji || "🎁",
         giftId: String(gift.id),
-        coins: Number(gift.coins) || 0
+        coins: Number(gift.coins) || 0,
+        category: String(gift.category || "").toLowerCase()
       });
     });
 

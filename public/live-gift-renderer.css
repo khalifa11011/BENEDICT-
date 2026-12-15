@@ -129,3 +129,189 @@
     8px
   ) !important;
 }
+
+
+/* BENEDICT LIVE — full-width premium gift stage (TikTok-style, over comments)
+   Gifts play one at a time across the lower stage, above the dock. Comments
+   dim underneath and stay readable; nothing here takes pointer events. */
+.live-broadcast #giftFlyContainer {
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  height: clamp(210px, 34vh, 300px) !important;
+  max-height: none !important;
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 40 !important;
+  overflow: visible !important;
+}
+
+/* Legacy luxury banner must never cover the whole screen */
+#giftFlyContainer .gift-banner--luxury {
+  position: relative !important;
+  inset: auto !important;
+  z-index: auto !important;
+}
+
+.live-broadcast #giftFlyContainer .benedict-cinematic-gift {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse 60% 55% at 50% 58%,
+    rgba(226, 184, 85, .16), rgba(226, 184, 85, .05) 55%, transparent 75%);
+  box-shadow: none;
+  animation: benedictStageEnter .5s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.live-broadcast #giftFlyContainer .benedict-cinematic-canvas,
+.live-broadcast #giftFlyContainer .benedict-cosmic-overlay {
+  position: absolute !important;
+  inset: 34px 0 30px 0;
+  width: 100% !important;
+  height: calc(100% - 64px) !important;
+  border-radius: 0;
+}
+
+.live-broadcast #giftFlyContainer .benedict-cinematic-title {
+  position: absolute !important;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  color: #f8df9d;
+  font: 800 15px/20px system-ui, sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(226, 184, 85, .55), 0 2px 6px #000;
+}
+
+/* Sender pill */
+.live-broadcast #giftFlyContainer .benedict-gift-pill {
+  position: absolute !important;
+  top: 0;
+  left: 10px;
+  right: auto;
+  bottom: auto;
+  max-width: calc(100% - 20px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 12px 3px 3px;
+  border: 1px solid rgba(239, 202, 112, .7);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(20, 16, 8, .88), rgba(60, 44, 16, .72));
+  box-shadow: 0 3px 14px rgba(0, 0, 0, .4), 0 0 12px rgba(226, 184, 85, .22);
+  text-align: left;
+  overflow: hidden;
+  animation: benedictPillEnter .45s cubic-bezier(.16, 1, .3, 1) both;
+}
+.benedict-gift-pill-avatar {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #5d421c, #d8b05d);
+  color: #140f05;
+  font: 800 13px/1 system-ui, sans-serif;
+  border: 1px solid rgba(248, 223, 157, .8);
+}
+.benedict-gift-pill-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.benedict-gift-pill-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.benedict-gift-pill-text strong,
+.benedict-gift-pill-text span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.benedict-gift-pill-text strong {
+  color: #fff;
+  font: 700 12px/15px system-ui, sans-serif;
+}
+.benedict-gift-pill-text span {
+  color: #f2d49a;
+  font: 600 10px/13px system-ui, sans-serif;
+}
+.benedict-gift-pill-emoji {
+  flex: 0 0 auto;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* No-WebGL fallback keeps the gift visible */
+.benedict-gift-fallback {
+  position: absolute;
+  inset: 34px 0 30px 0;
+  display: grid;
+  place-items: center;
+  font-size: 84px;
+  filter: drop-shadow(0 0 18px rgba(226, 184, 85, .55));
+}
+
+/* Comments dim while a cinematic gift plays */
+.live-broadcast .comments-container {
+  transition: opacity .3s ease;
+}
+.live-broadcast.benedict-gift-playing .comments-container {
+  opacity: .3;
+}
+
+/* Typing: shrink the stage so it sits just above the docked input */
+.live-broadcast.keyboard-open #giftFlyContainer {
+  height: clamp(140px, 22vh, 190px) !important;
+  bottom: calc(var(--live-kb, 0px) + var(--live-dock-h, 64px) + 6px) !important;
+}
+.live-broadcast.keyboard-open #giftFlyContainer .benedict-cinematic-title {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@keyframes benedictStageEnter {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes benedictPillEnter {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+.live-broadcast #giftFlyContainer .benedict-cinematic-gift.is-leaving {
+  animation: benedictStageExit .45s ease-in forwards;
+}
+@keyframes benedictStageExit {
+  to { opacity: 0; transform: translateY(10px) scale(.98); }
+}
+
+@media (max-width: 380px) {
+  .live-broadcast #giftFlyContainer {
+    left: 0 !important;
+    width: auto !important;
+    height: clamp(190px, 32vh, 260px) !important;
+  }
+  .live-broadcast #giftFlyContainer .benedict-cinematic-gift {
+    width: 100%;
+    height: 100%;
+  }
+  .live-broadcast #giftFlyContainer .benedict-cinematic-canvas {
+    width: 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-broadcast #giftFlyContainer .benedict-cinematic-gift,
+  .live-broadcast #giftFlyContainer .benedict-gift-pill {
+    animation: none !important;
+  }
+}

@@ -4,7 +4,7 @@
 
   if (window.BenedictGiftRenderer) return;
 
-  const MAX_VISIBLE = 2;
+  const MAX_VISIBLE = 1; // one full-width cinematic gift at a time; others queue
   const QUEUE_LIMIT = 8;
   const DURATION = 4400;
   const queue = [];
@@ -724,14 +724,36 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
     title.textContent=scene.title;
 
     const sender=document.createElement("div");
-    sender.className="benedict-cinematic-sender";
-    sender.textContent=(item.sender||"BENEDICT Member")+
-      (item.recipient?"  →  "+item.recipient:"");
+    sender.className="benedict-cinematic-sender benedict-gift-pill";
+    const senderName=String(item.sender||"BENEDICT Member");
+    const avatarWrap=document.createElement("span");
+    avatarWrap.className="benedict-gift-pill-avatar";
+    avatarWrap.textContent=senderName.trim().charAt(0).toUpperCase()||"B";
+    if(item.senderAvatar){
+      const img=document.createElement("img");
+      img.alt="";
+      img.decoding="async";
+      img.onload=function(){avatarWrap.textContent="";avatarWrap.appendChild(img);};
+      img.src=String(item.senderAvatar);
+    }
+    const pillText=document.createElement("span");
+    pillText.className="benedict-gift-pill-text";
+    const pillName=document.createElement("strong");
+    pillName.textContent=senderName;
+    const pillGift=document.createElement("span");
+    pillGift.textContent="sent "+(item.giftName||scene.title)+
+      (item.recipient?" to "+item.recipient:"");
+    pillText.append(pillName,pillGift);
+    const pillEmoji=document.createElement("span");
+    pillEmoji.className="benedict-gift-pill-emoji";
+    pillEmoji.textContent=item.emoji||"🎁";
+    sender.append(avatarWrap,pillText,pillEmoji);
+    const category=String(item.category||"").toLowerCase();
+    if(category)card.classList.add("benedict-gift--"+category);
 
     if(cosmicCanvas) {
       title.style.position="relative";
       title.style.zIndex="3";
-      sender.style.position="relative";
       sender.style.zIndex="3";
       card.append(canvas,cosmicCanvas,title,sender);
     } else {
@@ -739,6 +761,19 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
     }
 
     return {card,canvas,scene,cosmicCanvas,cosmicContext};
+  }
+
+  function sizeCanvases(view) {
+    const rect=view.canvas.getBoundingClientRect();
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    const w=Math.max(128,Math.round((rect.width||256)*dpr));
+    const h=Math.max(103,Math.round((rect.height||206)*dpr));
+    view.canvas.width=w;view.canvas.height=h;
+    if(view.cosmicCanvas){view.cosmicCanvas.width=w;view.cosmicCanvas.height=h;}
+  }
+
+  function stageFor(host) {
+    return host.closest(".live-broadcast")||host.parentElement;
   }
 
   function setupScene(canvas, scene) {
@@ -997,7 +1032,9 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
     const motion=motionFor(s.motion,t);
     const pulse=1+Math.sin(t*3.1)*.045;
     const rotation=rotate(motion[0],motion[1],motion[2]);
-    const m=model(rotation,pulse,-4);
+    // Full-width stage canvases render the model larger; compact cards keep the original size.
+    const stageScale=view.canvas.clientHeight>120?1.65:1;
+    const m=model(rotation,pulse*stageScale,-4);
     const mvp=multiply(ctx.projection,m);
 
     gl.viewport(0,0,view.canvas.width,view.canvas.height);
@@ -1012,7 +1049,13 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
     gl.drawArrays(gl.TRIANGLES,0,ctx.count);
 
     if(view.cosmicContext) {
+      const c=view.cosmicContext,cw=view.cosmicCanvas.width,ch=view.cosmicCanvas.height;
+      const k=Math.min(cw/256,ch/206);
+      c.setTransform(1,0,0,1,0,0);
+      c.clearRect(0,0,cw,ch);
+      c.setTransform(k,0,0,k,(cw-256*k)/2,(ch-206*k)/2);
       drawBenedictUniverse(view,elapsed);
+      c.setTransform(1,0,0,1,0,0);
     }
   }
 
@@ -1021,6 +1064,9 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
       const gl=view.context.gl;
       gl.deleteBuffer(view.context.buffer);
       gl.deleteProgram(view.context.program);
+      const lose=gl.getExtension("WEBGL_lose_context");
+      if(lose)lose.loseContext();
+      view.context=null;
     }
   }
 
@@ -1033,15 +1079,25 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
     const view=createCard(item);
     if(!view){playNext();return;}
 
+    host.appendChild(view.card);
+    active.add(view.card);
+    const stage=stageFor(host);
+    if(stage)stage.classList.add("benedict-gift-playing");
+    sizeCanvases(view);
+
     try {
       view.context=setupScene(view.canvas,view.scene);
     } catch(error) {
+      // No WebGL: keep the sender pill and show the gift emoji instead of hiding it.
       console.error("[BENEDICT LIVE] WebGL gift renderer failed:",error);
-      return;
+      view.card.classList.add("is-fallback");
+      const fb=document.createElement("div");
+      fb.className="benedict-gift-fallback";
+      fb.setAttribute("aria-hidden","true");
+      fb.textContent=item.emoji||"🎁";
+      view.canvas.replaceWith(fb);
+      view.fallback=true;
     }
-
-    host.appendChild(view.card);
-    active.add(view.card);
     const started=performance.now();
     let frame=0;
     let finished=false;
@@ -1055,6 +1111,7 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
       setTimeout(function(){
         view.card.remove();
         active.delete(view.card);
+        if(!active.size&&!queue.length&&stage)stage.classList.remove("benedict-gift-playing");
         playNext();
       },450);
     }
@@ -1062,13 +1119,13 @@ legendary_phoenix|LEGENDARY PHOENIX|legendphoenix|#ff884c|#ffe5a0|rebirth
     function animate(now) {
       if(!view.card.isConnected){finish();return;}
       const elapsed=now-started;
-      render(view,elapsed);
+      if(!view.fallback)render(view,elapsed);
       if(elapsed<DURATION)frame=requestAnimationFrame(animate);
       else finish();
     }
 
     if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      render(view,700);
+      if(!view.fallback)render(view,700);
       setTimeout(finish,2200);
     } else {
       frame=requestAnimationFrame(animate);
